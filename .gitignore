@@ -1,0 +1,4 @@
+
+app/db.sqlite3
+app/env/*
+app/env
