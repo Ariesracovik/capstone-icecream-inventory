@@ -120,8 +120,6 @@ Make sure you have the following installed:
 
     Django Tutorial (MDN) → https://developer.mozilla.org/en-US/docs/Learn/Server-side/Django
 
-    Django Girls Tutorial → https://tutorial.djangogirls.org/
-
     Django API Framework → https://www.django-rest-framework.org/ 
 
 
