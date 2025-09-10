@@ -62,6 +62,9 @@ Make sure you have the following installed:
 ### If you run into issue migrating, run migration first
     python manage.py makemigrations
 
+### Load in sample data
+    python manage.py loaddata sample_data.json
+
 
 ### 6. Create Superuser (Admin Login)
 
