@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Ice Cream Order</title>
+    
+</head>
+<body>
+
+    <h1>Items</h1>
+    <ul>
+        {% for item in items %}
+        <li>
+            <strong>{{ item.name }}</strong> - {{ item.category }} -
+            Stock: {{ item.stock_quantity }} -
+            Price: ${{ item.price }}
+        </li>
+        {% empty %}
+        <li>No items available.</li>
+        {% endfor %}
+    </ul>
+
+    <h1>Place Order</h1>
+    <form method="post">
+        {% csrf_token %}
+
+        <label for="">Choose an item:</label>
+        <select>
+            <option value=""></option>
+            <option value=""></option>
+            <option value=""></option>
+
+        </select>
+
+
+        <button type="submit">Submit Order</button>
+    </form>
+
+</body>
+</html>

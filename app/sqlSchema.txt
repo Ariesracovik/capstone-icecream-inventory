@@ -1,0 +1,73 @@
+CREATE TABLE IF NOT EXISTS "django_migrations" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "app" varchar(255) NOT NULL,
+ "name" varchar(255) NOT NULL, "applied" datetime NOT NULL);
+CREATE TABLE IF NOT EXISTS "auth_group_permissions" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "group_id" integer NOT NULL REFERENCES "auth_group" ("id") DEFERRABLE INITIALLY DEFERRED,
+ "permission_id" integer NOT NULL REFERENCES "auth_permission" ("id") DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE IF NOT EXISTS "auth_user_groups" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "user_id" integer NOT NULL REFERENCES "auth_user" ("id") DEFERRABLE INITIALLY DEFERRED,
+ "group_id" integer NOT NULL REFERENCES "auth_group" ("id") DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE IF NOT EXISTS "auth_user_user_permissions" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+ "user_id" integer NOT NULL REFERENCES "auth_user" ("id") DEFERRABLE INITIALLY DEFERRED, "permission_id" integer NOT NULL REFERENCES "auth_permission" ("id") DEFERRABLE INITIALLY DEFERRED);
+CREATE UNIQUE INDEX "auth_group_permissions_group_id_permission_id_0cd325b0_uniq" ON "auth_group_permissions" ("group_id", "permission_id");
+CREATE INDEX "auth_group_permissions_group_id_b120cbf9" ON "auth_group_permissions" ("group_id");
+CREATE INDEX "auth_group_permissions_permission_id_84c5c92e" ON "auth_group_permissions" ("permission_id");
+CREATE UNIQUE INDEX "auth_user_groups_user_id_group_id_94350c0c_uniq" ON "auth_user_groups" ("user_id", "group_id");
+CREATE INDEX "auth_user_groups_user_id_6a12ed8b" ON "auth_user_groups" ("user_id");
+CREATE INDEX "auth_user_groups_group_id_97559544" ON "auth_user_groups" ("group_id");
+CREATE UNIQUE INDEX "auth_user_user_permissions_user_id_permission_id_14a6b632_uniq" ON "auth_user_user_permissions" ("user_id", "permission_id");
+CREATE INDEX "auth_user_user_permissions_user_id_a95ead1b" ON "auth_user_user_permissions" ("user_id");
+CREATE INDEX "auth_user_user_permissions_permission_id_1fbb5f2c" ON "auth_user_user_permissions" ("permission_id");
+CREATE TABLE IF NOT EXISTS "django_admin_log" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "object_id" text NULL, "object_repr" varchar(200) NOT NULL,
+ "action_flag" smallint unsigned NOT NULL CHECK ("action_flag" >= 0), "change_message" text NOT NULL,
+ "content_type_id" integer NULL REFERENCES "django_content_type" ("id") DEFERRABLE INITIALLY DEFERRED, "user_id" integer NOT NULL REFERENCES "auth_user" ("id") DEFERRABLE INITIALLY DEFERRED,
+ "action_time" datetime NOT NULL);
+CREATE INDEX "django_admin_log_content_type_id_c4bce8eb" ON "django_admin_log" ("content_type_id");
+CREATE INDEX "django_admin_log_user_id_c564eba6" ON "django_admin_log" ("user_id");
+CREATE TABLE IF NOT EXISTS "django_content_type" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "app_label" varchar(100) NOT NULL, "model" varchar(100) NOT NULL);
+CREATE UNIQUE INDEX "django_content_type_app_label_model_76bd3d3b_uniq" ON "django_content_type" ("app_label", "model");
+CREATE TABLE IF NOT EXISTS "auth_permission" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+ "content_type_id" integer NOT NULL REFERENCES "django_content_type" ("id") DEFERRABLE INITIALLY DEFERRED, "codename" varchar(100) NOT NULL, "name" varchar(255) NOT NULL);
+CREATE UNIQUE INDEX "auth_permission_content_type_id_codename_01ab375a_uniq" ON "auth_permission" ("content_type_id", "codename");
+CREATE INDEX "auth_permission_content_type_id_2f476e4b" ON "auth_permission" ("content_type_id");
+CREATE TABLE IF NOT EXISTS "auth_group" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(150) NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS "auth_user" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "password" varchar(128) NOT NULL, "last_login" datetime NULL, "is_superuser" bool NOT NULL,
+ "username" varchar(150) NOT NULL UNIQUE, "last_name" varchar(150) NOT NULL, "email" varchar(254) NOT NULL, "is_staff" bool NOT NULL, "is_active" bool NOT NULL, "date_joined" datetime NOT NULL,
+ "first_name" varchar(150) NOT NULL);
+CREATE TABLE IF NOT EXISTS "users" ("created_at" datetime NOT NULL, "user_id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "username" varchar(150) NOT NULL UNIQUE,
+ "password_hash" varchar(256) NOT NULL, "role" varchar(20) NOT NULL, "comments" text NOT NULL);
+CREATE TABLE IF NOT EXISTS "items" ("created_at" datetime NOT NULL, "item_id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(120) NOT NULL UNIQUE, "category" varchar(20) NOT NULL,
+ "stock_quantity" integer NOT NULL, "price" decimal NOT NULL, "reorder_threshold" integer NOT NULL);
+CREATE TABLE IF NOT EXISTS "reports" ("created_at" datetime NOT NULL, "report_id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "report_type" varchar(30) NOT NULL, "generated_at" datetime NOT NULL,
+ "content" text NOT NULL, "user_id" bigint NOT NULL REFERENCES "users" ("user_id") DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE IF NOT EXISTS "orders" ("created_at" datetime NOT NULL, "order_id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "total_price" decimal NOT NULL, "status" varchar(20) NOT NULL,
+ "timestamp" datetime NOT NULL, "comments" text NOT NULL, "user_id" bigint NOT NULL REFERENCES "users" ("user_id") DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE IF NOT EXISTS "order_items" ("order_item_id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "quantity" integer unsigned NOT NULL CHECK ("quantity" >= 0),
+ "price_at_time" decimal NOT NULL, "item_id" bigint NOT NULL REFERENCES "items" ("item_id") DEFERRABLE INITIALLY DEFERRED,
+ "order_id" bigint NOT NULL REFERENCES "orders" ("order_id") DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE IF NOT EXISTS "payments" ("payment_id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "payment_method" varchar(30) NOT NULL, "card_number" varchar(32) NOT NULL,
+ "amount" decimal NOT NULL, "status" varchar(20) NOT NULL, "timestamp" datetime NOT NULL, "comments" text NOT NULL,
+ "order_id" bigint NOT NULL UNIQUE REFERENCES "orders" ("order_id") DEFERRABLE INITIALLY DEFERRED);
+CREATE INDEX "orders_status_762191_idx" ON "orders" ("status");
+CREATE INDEX "orders_timesta_2f5991_idx" ON "orders" ("timestamp");
+CREATE INDEX "users_created_at_4d680f01" ON "users" ("created_at");
+CREATE INDEX "items_created_at_f9d9ce02" ON "items" ("created_at");
+CREATE INDEX "items_categor_694f25_idx" ON "items" ("category");
+CREATE INDEX "items_stock_q_9ef4f3_idx" ON "items" ("stock_quantity");
+CREATE INDEX "reports_created_at_59903879" ON "reports" ("created_at");
+CREATE INDEX "reports_user_id_ada757e6" ON "reports" ("user_id");
+CREATE INDEX "orders_created_at_91ec19d2" ON "orders" ("created_at");
+CREATE INDEX "orders_user_id_7e2523fb" ON "orders" ("user_id");
+CREATE UNIQUE INDEX "order_items_order_id_item_id_f8d8b86c_uniq" ON "order_items" ("order_id", "item_id");
+CREATE INDEX "order_items_item_id_292542ad" ON "order_items" ("item_id");
+CREATE INDEX "order_items_order_id_412ad78b" ON "order_items" ("order_id");
+CREATE INDEX "order_items_order_i_26ad88_idx" ON "order_items" ("order_id");
+CREATE INDEX "order_items_item_id_d2f8f9_idx" ON "order_items" ("item_id");
+CREATE INDEX "payments_status_49de5b_idx" ON "payments" ("status", "timestamp");
+CREATE TABLE IF NOT EXISTS "django_session" ("session_key" varchar(40) NOT NULL PRIMARY KEY, "session_data" text NOT NULL, "expire_date" datetime NOT NULL);
+CREATE INDEX "django_session_expire_date_a5c62663" ON "django_session" ("expire_date");
+/* No STAT tables available */
+
+
+Update Timestamp model to have update field
+Django REST API links
+Sample Data
+
+    python manage.py loaddata my_data.json

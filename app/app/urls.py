@@ -17,7 +17,12 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
+from inventory import  views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path('login/', views.login),
+    path('dashboard/', views.dashboard),
+    path('order/',views.order),
+    path('inventory/', views.inventory),
 ]
