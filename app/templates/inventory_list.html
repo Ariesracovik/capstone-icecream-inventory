@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Inventory List</title>
+</head>
+<body>
+
+    <h1>Items</h1>
+    <ul>
+        {% for item in items %}
+        <li>
+            <strong>{{ item.name }}</strong> - {{ item.category }} -
+            Stock: {{ item.stock_quantity }} -
+            Price: ${{ item.price }} -
+            Reorder at: {{ item.reorder_threshold }}
+
+            <!-- Actions -->
+            <a href="{% url 'inventory_update' item.id %}">Edit</a> |
+            <a href="{% url 'inventory_delete' item.id %}">Delete</a>
+        </li>
+        {% empty %}
+        <li>No items available.</li>
+        {% endfor %}
+    </ul>
+
+    <p>
+        <a href="{% url 'inventory_add' %}">Add New Item</a>
+    </p>
+
+</body>
+</html>
