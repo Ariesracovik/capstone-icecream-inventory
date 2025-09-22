@@ -25,4 +25,5 @@ urlpatterns = [
     path('dashboard/', views.dashboard),
     path('order/',views.order),
     path('inventory/', views.inventory),
+    path('sucess/', views.sucess),
 ]
