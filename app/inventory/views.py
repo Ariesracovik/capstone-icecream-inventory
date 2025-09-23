@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.shortcuts import redirect
 from django.forms import modelformset_factory
-from .models import Item, Order, OrderItem
+from .models import Item, Order, OrderItem, User
 
 
 # Create your views here.
@@ -45,4 +45,4 @@ def inventory(request):
     pass
 
 def success(request):
-    return render(request, 'sucess.html')
+    return render(request, 'success.html')
