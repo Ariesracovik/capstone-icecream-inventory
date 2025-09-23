@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ice Cream Items</title>
+</head>
+<body>
+    <h1>Ice Cream Items</h1>
+    <ul>
+        {% for item in items %}
+            <li>{{ item.name }} - {{ item.quantity }}</li>
+        {% empty %}
+            <li>No items available.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

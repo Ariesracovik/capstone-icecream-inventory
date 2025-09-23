@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Inventory Report Generator</title>
+</head>
+<body>
+    <h1>Inventory Report Generator</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Generate Report</button>
+    </form>
+
+    {% if total_items is not None and total_quantity is not None %}
+        <h2>Report Results:</h2>
+        <p>Total different items: {{ total_items }}</p>
+        <p>Total quantity of all items: {{ total_quantity }}</p>
+    {% elif total_items is None %}
+        <p>No report generated yet.</p>
+    {% endif %}
+</body>
+</html>
