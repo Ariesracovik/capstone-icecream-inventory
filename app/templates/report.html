@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Report</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'report' %}">Report</a> |
+        <a href="{% url 'item-list' %}">Items</a> |
+        <a href="{% url 'logout' %}">Logout</a>
+    </nav>
+
+    <h2>Inventory Report Generator</h2>
+
+    <p><strong>Total items in inventory:</strong> {{ total_items }}</p>
+
+    <h3>All Items</h3>
+    <ul>
+        {% for item in items %}
+            <li>{{ item.name }} (Quantity: {{ item.quantity }})</li>
+        {% empty %}
+            <li>No items available</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
