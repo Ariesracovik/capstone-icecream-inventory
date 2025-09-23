@@ -1,4 +1,9 @@
-
+app\inventory\__pycache__
+app\app\__pycache__
+app\inventory\migrations\__pycache__
+app/inventory/__pycache__
+app/app/__pycache__
+app/inventory/migrations/__pycache__
 app/db.sqlite3
 app/env/*
 app/env
