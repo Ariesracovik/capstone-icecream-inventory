@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Report</title>
+</head>
+<body>
+    <h1>Inventory Report</h1>
+
+    <!-- Report Form -->
+    <form method="POST">
+        {% csrf_token %}
+        <label for="flavor">Enter Flavor:</label>
+        <input type="text" id="flavor" name="flavor" placeholder="e.g. strawberry">
+        <button type="submit">Generate Report</button>
+    </form>
+
+    <!-- Show report if available -->
+    {% if report %}
+        <h2>{{ report }}</h2>
+    {% endif %}
+
+    <!-- List Items -->
+    <h3>All Items:</h3>
+    <ul>
+        {% for item in items %}
+            <li>{{ item.name }} (Quantity: {{ item.quantity }})</li>
+        {% empty %}
+            <li>No items found.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'logout' %}">Logout</a>
+</body>
+</html>
