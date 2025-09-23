@@ -5,23 +5,31 @@
     <title>Inventory Report</title>
 </head>
 <body>
-    <nav>
-        <a href="{% url 'report' %}">Report</a> |
-        <a href="{% url 'item-list' %}">Items</a> |
-        <a href="{% url 'logout' %}">Logout</a>
-    </nav>
+    <h1>Inventory Report</h1>
 
-    <h2>Inventory Report Generator</h2>
+    <!-- Report Form -->
+    <form method="POST">
+        {% csrf_token %}
+        <label for="flavor">Enter Flavor:</label>
+        <input type="text" id="flavor" name="flavor" placeholder="e.g. strawberry">
+        <button type="submit">Generate Report</button>
+    </form>
 
-    <p><strong>Total items in inventory:</strong> {{ total_items }}</p>
+    <!-- Show report if available -->
+    {% if report %}
+        <h2>{{ report }}</h2>
+    {% endif %}
 
-    <h3>All Items</h3>
+    <!-- List Items -->
+    <h3>All Items:</h3>
     <ul>
         {% for item in items %}
             <li>{{ item.name }} (Quantity: {{ item.quantity }})</li>
         {% empty %}
-            <li>No items available</li>
+            <li>No items found.</li>
         {% endfor %}
     </ul>
+
+    <a href="{% url 'logout' %}">Logout</a>
 </body>
 </html>
