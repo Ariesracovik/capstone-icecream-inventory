@@ -8,6 +8,7 @@ from django.utils import timezone
 
 class TimeStampedModel(models.Model):
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    updated_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         abstract = True
@@ -73,15 +74,14 @@ class Order(TimeStampedModel):
     user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="orders")
     total_price = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     status = models.CharField(max_length=20, choices=OrderStatus.choices, default=OrderStatus.PENDING)
-    timestamp = models.DateTimeField(default=timezone.now)
     comments = models.TextField(blank=True)
 
     class Meta:
         db_table = "orders"
-        ordering = ["-timestamp"]
+        ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["status"]),
-            models.Index(fields=["timestamp"]),
+            models.Index(fields=["created_at"]),
         ]
 
     def __str__(self) -> str:
@@ -95,7 +95,7 @@ class Order(TimeStampedModel):
         return total
 
 
-class OrderItem(models.Model):
+class OrderItem(TimeStampedModel):
     order_item_id = models.BigAutoField(primary_key=True)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="order_items")
@@ -128,20 +128,19 @@ class PaymentMethod(models.TextChoices):
     OTHER = "other", "Other (Simulated)"
 
 
-class Payment(models.Model):
+class Payment(TimeStampedModel):
     payment_id = models.BigAutoField(primary_key=True)
     order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="payment")
     payment_method = models.CharField(max_length=30, choices=PaymentMethod.choices, default=PaymentMethod.MOCK_CARD)
     card_number = models.CharField(max_length=32, blank=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     status = models.CharField(max_length=20, choices=PaymentStatus.choices, default=PaymentStatus.INITIATED)
-    timestamp = models.DateTimeField(default=timezone.now)
     comments = models.TextField(blank=True)
 
     class Meta:
         db_table = "payments"
-        ordering = ["-timestamp"]
-        indexes = [models.Index(fields=["status", "timestamp"])]
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status", "created_at"])]
 
     def __str__(self) -> str:
         return f"Payment #{self.payment_id} for Order #{self.order_id} ({self.status})"
