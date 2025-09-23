@@ -16,7 +16,8 @@ def order(request):
 
     # Updates Order and OrderItem tables with items selected greater than zero
     if request.method == "POST":
-        order = Order.objects.create(user=request.user) # need to have user login for this feature
+        user = User.objects.get(user_id=3) # Placeholder User ID of the admin carl
+        order = Order.objects.create(user=user) # need to have user login for this feature / user is placeholder
 
         for item in items:
             quantity_str = request.POST.get(f"quantity_{item.item_id}")
@@ -36,12 +37,12 @@ def order(request):
         order.recalc_total()
         order.save()
         # have a success page redirect?
-        return redirect("sucess")
+        return redirect("success")
 
     return render(request, 'order.html', {'items': items})
 
 def inventory(request):
     pass
 
-def sucess(request):
+def success(request):
     return render(request, 'sucess.html')
