@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import os
 
 # ----------------------------------
 # Base Directory
@@ -101,7 +102,9 @@ USE_TZ = True
 # Static Files
 # ----------------------------------
 STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").exists() else []
+
+# Default primary key field type
+# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 # ----------------------------------
 # Default Auto Field
