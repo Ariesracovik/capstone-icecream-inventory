@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 from django import forms
 
 class ReportForm(forms.Form):
@@ -14,4 +14,4 @@ class FlavorForm(forms.ModelForm):
     class Meta:
         model = Flavor
         fields = ["name", "sku", "units_in_stock", "unit_cost", "reorder_level", "is_active"]
->>>>>>> 16ceec9bbf4144889fcc3830a768fc8240eff522
+

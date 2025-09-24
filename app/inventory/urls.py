@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import ItemViewSet, user_login, user_logout, report_generator, item_list
@@ -28,4 +28,4 @@ urlpatterns = [
     path("inventory/<int:pk>/edit/", views.flavor_edit, name="flavor_edit"),
     path("inventory/<int:pk>/delete/", views.flavor_delete, name="flavor_delete"),
 ]
->>>>>>> 16ceec9bbf4144889fcc3830a768fc8240eff522
+
