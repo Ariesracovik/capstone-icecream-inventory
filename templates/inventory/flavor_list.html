@@ -1,0 +1,31 @@
+{% extends "inventory/base.html" %}
+{% block content %}
+  <h1>Inventory</h1>
+
+  <form method="get" style="margin-bottom:10px">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search name or SKU">
+    <button type="submit">Search</button>
+    <a href="{% url 'flavor_create' %}" style="margin-left:10px">+ Add Flavor</a>
+  </form>
+
+  {% if flavors %}
+    <table border="1" cellpadding="6" cellspacing="0">
+      <tr><th>Name</th><th>SKU</th><th>Units</th><th>Reorder ≤</th><th>Status</th><th>Actions</th></tr>
+      {% for f in flavors %}
+        <tr {% if f.low_stock %}style="background:#fff3cd;color:#000"{% endif %}>
+          <td>{{ f.name }}</td>
+          <td>{{ f.sku }}</td>
+          <td>{{ f.units_in_stock }}</td>
+          <td>{{ f.reorder_level }}</td>
+          <td>{% if f.is_active %}Active{% else %}Inactive{% endif %}</td>
+          <td>
+            <a href="{% url 'flavor_edit' f.pk %}">Edit</a> |
+            <a href="{% url 'flavor_delete' f.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No flavors yet. <a href="{% url 'flavor_create' %}">Create one</a>.</p>
+  {% endif %}
+{% endblock %}

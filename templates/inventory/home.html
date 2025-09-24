@@ -1,0 +1,10 @@
+{% extends "inventory/base.html" %}
+{% block content %}
+  <h1>Home</h1>
+  <ul>
+    <li>Total flavors: {{ stats.flavors }}</li>
+    <li>Low stock: {{ stats.low_stock }}</li>
+    <li>Total units: {{ stats.total_units }}</li>
+  </ul>
+  <p>Jump to <a href="{% url 'inventory' %}">Inventory</a> or <a href="{% url 'orders' %}">Orders</a>.</p>
+{% endblock %}

@@ -1,3 +1,66 @@
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login as auth_login
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from django.db import models
+from .models import Flavor
+from .forms import FlavorForm
+
+
+@login_required
+def home(request):
+    stats = {
+        "flavors": Flavor.objects.count(),
+        "low_stock": Flavor.objects.filter(units_in_stock__lte=models.F("reorder_level")).count(),
+        "total_units": Flavor.objects.filter(is_active=True).aggregate(total=models.Sum("units_in_stock"))["total"] or 0,
+    }
+    return render(request, "inventory/home.html", {"title": "Home", "stats": stats})
+
+@login_required
+def orders(request):
+    return render(request, "inventory/orders.html", {"title": "Orders"})
+
+@login_required
+def flavor_list(request):
+    q = request.GET.get("q", "").strip()
+    qs = Flavor.objects.all()
+    if q:
+        qs = qs.filter(name__icontains=q) | qs.filter(sku__icontains=q)
+    return render(request, "inventory/flavor_list.html", {"flavors": qs, "q": q})
+
+@login_required
+def flavor_create(request):
+    form = FlavorForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save(); return redirect("inventory")
+    return render(request, "inventory/flavor_form.html", {"form": form, "mode": "Create"})
+
+@login_required
+def flavor_edit(request, pk):
+    obj = get_object_or_404(Flavor, pk=pk)
+    form = FlavorForm(request.POST or None, instance=obj)
+    if request.method == "POST" and form.is_valid():
+        form.save(); return redirect("inventory")
+    return render(request, "inventory/flavor_form.html", {"form": form, "mode": "Edit"})
+
+@login_required
+def flavor_delete(request, pk):
+    obj = get_object_or_404(Flavor, pk=pk)
+    if request.method == "POST":
+        obj.delete(); return redirect("inventory")
+    return render(request, "inventory/flavor_confirm_delete.html", {"flavor": obj})
+
+def signup(request):
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            # auto-login after signup (optional)
+            auth_login(request, user)
+            return redirect("home")
+    else:
+        form = UserCreationForm()
+    return render(request, "registration/signup.html", {"form": form})
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required

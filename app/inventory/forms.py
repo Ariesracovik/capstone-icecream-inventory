@@ -1,5 +1,10 @@
 from django import forms
+from .models import Flavor
 
+class FlavorForm(forms.ModelForm):
+    class Meta:
+        model = Flavor
+        fields = ["name", "sku", "units_in_stock", "unit_cost", "reorder_level", "is_active"]
 class ReportForm(forms.Form):
     start_date = forms.DateField(required=False, widget=forms.DateInput(attrs={'type': 'date'}))
     end_date = forms.DateField(required=False, widget=forms.DateInput(attrs={'type': 'date'}))
