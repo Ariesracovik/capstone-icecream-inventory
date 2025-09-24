@@ -41,6 +41,16 @@ class ItemCategory(models.TextChoices):
     CONE = "cone", "Cone"
     OTHER = "other", "Other"
 
+# Brians Flavor Table -- Redundent class to ItemCategory?
+class Flavor(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    sku = models.CharField("SKU", max_length=32, unique=True)
+    units_in_stock = models.PositiveIntegerField(default=0)
+    unit_cost = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    reorder_level = models.PositiveIntegerField(default=5)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
 
 class Item(TimeStampedModel):
     item_id = models.BigAutoField(primary_key=True)
