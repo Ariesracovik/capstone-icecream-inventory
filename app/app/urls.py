@@ -27,7 +27,5 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("signup/", inv_views.signup, name="signup"),
 
-    path("order/", inv_views.order, name="order")
-
     path("", include("inventory.urls")),
 ]
