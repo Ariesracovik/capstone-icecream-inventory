@@ -93,6 +93,15 @@ class Order(TimeStampedModel):
         )["_sum"] or Decimal("0.00")
         self.total_price = total
         return total
+    
+    def confirm(self) -> None:
+        """
+        Finalize the order and deduct stock.
+        """
+        from .services import update_inventory
+        update_inventory(self)
+        self.status = OrderStatus.COMPLETE
+        self.save()
 
 
 class OrderItem(TimeStampedModel):
