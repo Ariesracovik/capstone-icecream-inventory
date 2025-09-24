@@ -6,7 +6,7 @@ class ReportForm(forms.Form):
     end_date = forms.DateField(required=False, widget=forms.DateInput(attrs={'type': 'date'}))
     min_quantity = forms.IntegerField(required=False, min_value=0)
     max_quantity = forms.IntegerField(required=False, min_value=0)
-=======
+
 from django import forms
 from .models import Flavor
 
