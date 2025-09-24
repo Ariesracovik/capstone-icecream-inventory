@@ -7,3 +7,5 @@ app/inventory/migrations/__pycache__
 app/db.sqlite3
 app/env/*
 app/env
+env
+.vs

@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Sign up</title></head>
+<body>
+  <h1>Create account</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div><label>Username</label> {{ form.username }}</div>
+    <div><label>Password</label> {{ form.password1 }}</div>
+    <div><label>Confirm Password</label> {{ form.password2 }}</div>
+    <button type="submit">Create account</button>
+  </form>
+  <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</body></html>
