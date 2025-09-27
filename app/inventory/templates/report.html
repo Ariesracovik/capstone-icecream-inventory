@@ -1,35 +1,63 @@
+{% load math_filters %}
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Inventory Report</title>
+    <title>Ice Cream Inventory</title>
 </head>
 <body>
-    <h1>Inventory Report</h1>
+<h1>Inventory</h1>
+<a href="{% url 'report' %}">Reports</a> | 
+<a href="{% url 'logout' %}">Logout</a> | 
+<a href="{% url 'export_sales_csv' %}">Export CSV</a>
 
-    <!-- Report Form -->
-    <form method="POST">
-        {% csrf_token %}
-        <label for="flavor">Enter Flavor:</label>
-        <input type="text" id="flavor" name="flavor" placeholder="e.g. strawberry">
-        <button type="submit">Generate Report</button>
-    </form>
+<h2>Sales Report</h2>
 
-    <!-- Show report if available -->
-    {% if report %}
-        <h2>{{ report }}</h2>
-    {% endif %}
-
-    <!-- List Items -->
-    <h3>All Items:</h3>
-    <ul>
-        {% for item in items %}
-            <li>{{ item.name }} (Quantity: {{ item.quantity }})</li>
-        {% empty %}
-            <li>No items found.</li>
+<h3>Today</h3>
+<table border="1">
+    <tr>
+        <th>Item</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Total</th>
+        <th>Date</th>
+    </tr>
+    {% if today_sales %}
+        {% for sale in today_sales %}
+        <tr>
+            <td>{{ sale.item.name }}</td>
+            <td>{{ sale.quantity }}</td>
+            <td>${{ sale.item.price }}</td>
+            <td>${{ sale.quantity|mul:sale.item.price }}</td>
+            <td>{{ sale.created_at|date:"M d, Y H:i" }}</td>
+        </tr>
         {% endfor %}
-    </ul>
+    {% else %}
+        <tr><td colspan="5">No sales today.</td></tr>
+    {% endif %}
+</table>
 
-    <a href="{% url 'logout' %}">Logout</a>
+<h3>This Week</h3>
+<table border="1">
+    <tr>
+        <th>Item</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Total</th>
+        <th>Date</th>
+    </tr>
+    {% if week_sales %}
+        {% for sale in week_sales %}
+        <tr>
+            <td>{{ sale.item.name }}</td>
+            <td>{{ sale.quantity }}</td>
+            <td>${{ sale.item.price }}</td>
+            <td>${{ sale.quantity|mul:sale.item.price }}</td>
+            <td>{{ sale.created_at|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    {% else %}
+        <tr><td colspan="5">No sales this week.</td></tr>
+    {% endif %}
+</table>
 </body>
 </html>
