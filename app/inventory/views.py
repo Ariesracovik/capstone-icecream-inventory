@@ -106,27 +106,8 @@ from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponse
 from django.contrib.auth.forms import AuthenticationForm
 from django.utils.timezone import now, timedelta
-from .models import Item, Sale
+from .models import Item, Report
 import csv
-
-# Login view
-def login_view(request):
-    if request.user.is_authenticated:
-        return redirect('report')
-    
-    form = AuthenticationForm(request, data=request.POST or None)
-    
-    if request.method == 'POST' and form.is_valid():
-        user = form.get_user()
-        login(request, user)
-        return redirect('report')
-    
-    return render(request, 'login.html', {'form': form})
-
-# Logout view
-def logout_view(request):
-    logout(request)
-    return redirect('login')
 
 # Report view
 @login_required
@@ -134,8 +115,8 @@ def report_view(request):
     today = now().date()
     week_ago = today - timedelta(days=7)
     
-    today_sales = Sale.objects.filter(created_at__date=today)
-    week_sales = Sale.objects.filter(created_at__date__gte=week_ago)
+    today_sales = Report.objects.filter(created_at__date=today)
+    week_sales = Report.objects.filter(created_at__date__gte=week_ago)
     
     return render(request, 'report.html', {
         'today_sales': today_sales,
@@ -152,7 +133,7 @@ def export_sales_csv(request):
     writer = csv.writer(response)
     writer.writerow(['Item', 'Quantity', 'Price', 'Total', 'Date'])
     
-    sales = Sale.objects.all().order_by('-created_at')
+    sales = Report.objects.all().order_by('-created_at')
     for sale in sales:
         writer.writerow([
             sale.item.name,
