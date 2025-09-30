@@ -9,3 +9,4 @@ app/env/*
 app/env
 env
 .vs
+*.pyc

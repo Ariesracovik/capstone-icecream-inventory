@@ -169,6 +169,7 @@ class Payment(TimeStampedModel):
 class ReportType(models.TextChoices):
     SALES = "sales", "Sales"
     INVENTORY = "inventory", "Inventory"
+    LOW_STOCK = "low_stock", "Low Stock"
     OTHER = "other", "Other"
 
 
