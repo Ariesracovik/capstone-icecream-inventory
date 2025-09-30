@@ -1,11 +1,15 @@
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login as auth_login
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
 from django.db import models
 from .models import Flavor
 from .forms import FlavorForm
-from .models import Item, Order, OrderItem, User
+from .models import Item, Order, OrderItem, User, Report, ReportType
+from .services import generate_sales_report, generate_inventory_report, generate_low_stock_report
+from datetime import datetime, timedelta
+import json
 
 
 @login_required
@@ -189,3 +193,62 @@ def export_reports_csv(request, report_id, reportSelection):
     response = HttpResponse(output.getvalue(), content_type='text/csv')
     response['Content-Disposition'] = f'attachment; filename=\"{reportSelection}_report_{report_id}.csv\"'
     return response
+    return render(request, 'success.html')
+
+@login_required
+def report_list(request):
+    """List all reports, newest first."""
+    reports = Report.objects.all()
+    return render(request, "inventory/report_list.html", {"reports": reports})
+
+@login_required
+def report_detail(request, report_id):
+    """Display a single report with parsed content."""
+    report = get_object_or_404(Report, pk=report_id)
+    try:
+        content = json.loads(report.content) if report.content else {}
+    except json.JSONDecodeError:
+        content = {"error": "Invalid JSON content"}
+        
+    if 'report_metadata' in content and 'date_range' in content['report_metadata']:
+        # Convert ISO date strings back to date objects for display
+        date_range_start_str = content['report_metadata']['date_range']['start']
+        content['report_metadata']['date_range']['start'] = datetime.fromisoformat(date_range_start_str)
+        date_range_end_str = content['report_metadata']['date_range']['end']
+        content['report_metadata']['date_range']['end'] = datetime.fromisoformat(date_range_end_str)
+
+    return render(request, "inventory/report_detail.html", {"report": report, "content": content})
+
+# Display report contents as json, mainly for debugging
+@login_required
+def report_detail_json(request, report_id):
+    """Show a single report with formatted JSON content."""
+    report = get_object_or_404(Report, pk=report_id)
+    try:
+        content = json.loads(report.content) if report.content else {}
+    except json.JSONDecodeError:
+        content = {"error": "Invalid JSON content"}
+    return render(request, "inventory/report_detail_json.html", {"report": report, "content": content})
+
+@login_required
+@permission_required("reports.add_report", raise_exception=True)
+def generate_report(request, report_type):
+    """Generate a new report of the given type."""
+    #user = request.user
+    user = User.objects.get(user_id=3)  # Placeholder user until auth is fully set up
+
+    if report_type == ReportType.SALES:
+        # Example: last 7 days by default
+        report_length_days = 365    # (TEST using 365 days for more data)
+        end_date = timezone.now()   # Include all current data up to now by default
+        start_date = (end_date - timedelta(days=report_length_days)).replace(
+            hour=0, minute=0, second=0, microsecond=0)  # Start of day
+        report = generate_sales_report(user, start_date, end_date)
+    elif report_type == ReportType.INVENTORY:
+        report = generate_inventory_report(user)
+    elif report_type == ReportType.LOW_STOCK:
+        report = generate_low_stock_report(user)
+    else:
+        return redirect("report_list")
+
+    return redirect("report_detail", report_id=report.report_id)
