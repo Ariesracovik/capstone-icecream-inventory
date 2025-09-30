@@ -276,3 +276,32 @@ def generate_report(request, report_type):
         return redirect("report_list")
 
     return redirect("report_detail", report_id=report.report_id)
+
+@login_required
+def export_reports_csv(request, report_id, section):
+    """Export a section of the report as CSV."""
+    report = get_object_or_404(Report, pk=report_id)
+    try:
+        content = json.loads(report.content) if report.content else {}
+    except json.JSONDecodeError:
+        return HttpResponse("Invalid JSON content", status=400)
+
+    # Extract the section to export
+    data = content.get(section)
+    if not data or not isinstance(data, list):
+        return HttpResponse(f"No valid data found for section '{section}'", status=404)
+
+    # Create the CSV response
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = f'attachment; filename="{section}_report_{report_id}.csv"'
+
+    writer = csv.writer(response)
+
+    # Write headers from keys of the first item
+    headers = data[0].keys() if data else []
+    writer.writerow(headers)
+
+    # Write data rows
+    for row in data:
+        writer.writerow([row.get(h, "") for h in headers])
+

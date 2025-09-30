@@ -13,5 +13,6 @@ urlpatterns = [
     path("reports/generate/<str:report_type>/", views.generate_report, name="generate_report"),
     path("reports/<int:report_id>/", views.report_detail, name="report_detail"),
     path("reports/<int:report_id>/json/", views.report_detail_json, name="report_detail_json"),
+    path("reports/<int:report_id>/export/<str:section>/", views.export_reports_csv, name="export_reports_csv"),
 ]
 
