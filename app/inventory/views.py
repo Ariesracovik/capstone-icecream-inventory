@@ -111,36 +111,81 @@ import csv
 
 # Report view
 @login_required
-def report_view(request):
-    today = now().date()
-    week_ago = today - timedelta(days=7)
-    
-    today_sales = Report.objects.filter(created_at__date=today)
-    week_sales = Report.objects.filter(created_at__date__gte=week_ago)
-    
-    return render(request, 'report.html', {
-        'today_sales': today_sales,
-        'week_sales': week_sales,
+def report_download_view(request):
+    # Get all reports
+    user_reports = Report.objects.order_by('-generated_at')
+
+    selected_report = None
+
+    if request.method == "POST":
+        selected_id = request.POST.get("report_id")
+        if selected_id:
+            selected_report = user_reports.filter(report_id=selected_id).first()
+        else:
+            selected_report = user_reports.first()
+
+    else:
+        selected_report = user_reports.first()
+
+    return render(request, 'report_download.html', {
+        'report': selected_report,
+        'reports': user_reports,
     })
 
-# Export sales to CSV
+
+import json
+import csv
+import io
+from django.http import HttpResponse, Http404
+from django.shortcuts import get_object_or_404
+
+# Export reports to CSV
 @login_required
-def export_sales_csv(request):
-    response = HttpResponse(
-        content_type='text/csv',
-        headers={'Content-Disposition': 'attachment; filename="sales.csv"'},
-    )
-    writer = csv.writer(response)
-    writer.writerow(['Item', 'Quantity', 'Price', 'Total', 'Date'])
-    
-    sales = Report.objects.all().order_by('-created_at')
-    for sale in sales:
-        writer.writerow([
-            sale.item.name,
-            sale.quantity,
-            sale.item.price,
-            sale.quantity * sale.item.price,
-            sale.created_at.strftime('%b %d, %Y %H:%M')
-        ])
-    
+def export_reports_csv(request, report_id, reportSelection):
+    report = get_object_or_404(Report, report_id=report_id)
+
+    try:
+        reportData = json.loads(report.content)
+    except json.JSONDecodeError:
+        raise Http404("Invalid report content format")
+
+    metaData = reportData.get("report_metadata", {})
+    if not metaData:
+        raise Http404("Missing report metadata")
+
+    # Creates report header
+    metaHeader = {
+        "report_type": metaData.get("report_type"),
+        "generated_at": metaData.get("generated_at"),
+        "start_date": metaData.get("date_range", {}).get("start"),
+        "end_date": metaData.get("date_range", {}).get("end"),
+        "days": metaData.get("date_range", {}).get("days"),
+    }
+    sectionData = reportData.get(reportSelection)
+    if not sectionData:
+        raise Http404("Section not found")
+
+    output = io.StringIO()
+
+    # Combines meta data with the selection section of report
+    if isinstance(section_data, list) and section_data:
+        # Add metadata to each row
+        rows_with_meta = [dict(row, **metaHeader) for row in sectionData]
+        fieldnames = list(rows_with_meta[0].keys())
+        writer = csv.DictWriter(output, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows_with_meta)
+
+    # combines meta data with the selected report field 
+    elif isinstance(section_data, dict):
+        combined = dict(section_data, **metaHeader)
+        writer = csv.DictWriter(output, fieldnames=combined.keys())
+        writer.writeheader()
+        writer.writerow(combined)
+
+    else:
+        raise Http404("Unsupported section format.")
+
+    response = HttpResponse(output.getvalue(), content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename=\"{reportSelection}_report_{report_id}.csv\"'
     return response
