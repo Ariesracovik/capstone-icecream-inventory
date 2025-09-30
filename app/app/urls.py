@@ -27,5 +27,8 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("signup/", inv_views.signup, name="signup"),
 
+    path("reports/download/", inv_views.report_download_view, name='report_download_view'),
+    path('reports/<int:report_id>/download/<str:reportSelection>/', inv_views.export_reports_csv, name='export_reports_csv'),
+
     path("", include("inventory.urls")),
 ]
