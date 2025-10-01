@@ -1,0 +1,26 @@
+{
+  "report_metadata": {
+    "report_type": "low_stock",
+    "generated_at": "2025-09-20T10:25:00Z"
+  },
+  "alerts": [
+    {
+      "item_id": 2,
+      "name": "Chocolate Chips",
+      "category": "topping",
+      "stock_quantity": 8,
+      "reorder_threshold": 15,
+      "shortfall_amount": 7,
+      "last_updated": "2025-09-19T09:45:00Z"
+    },
+    {
+      "item_id": 9,
+      "name": "Waffle Cones",
+      "category": "cone",
+      "stock_quantity": 12,
+      "reorder_threshold": 20,
+      "shortfall_amount": 8,
+      "last_updated": "2025-09-18T13:22:00Z"
+    }
+  ]
+}

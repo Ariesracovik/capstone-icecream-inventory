@@ -1,0 +1,33 @@
+{
+  "report_metadata": {
+    "report_type": "inventory",
+    "generated_at": "2025-09-20T10:15:00Z"
+  },
+  "inventory_summary": {
+    "total_items_count": 2,
+    "total_stock_value": 111.00,
+    "low_stock_items_count": 1
+  },
+  "items": [
+    {
+      "item_id": 1,
+      "name": "Vanilla Ice Cream",
+      "category": "flavor",
+      "stock_quantity": 42,
+      "reorder_threshold": 20,
+      "price": 2.50,
+      "stock_value": 105.00,
+      "below_threshold": false
+    },
+    {
+      "item_id": 2,
+      "name": "Chocolate Chips",
+      "category": "topping",
+      "stock_quantity": 8,
+      "reorder_threshold": 15,
+      "price": 0.75,
+      "stock_value": 6.00,
+      "below_threshold": true
+    }
+  ]
+}
