@@ -17,7 +17,15 @@ from datetime import datetime, timedelta
 import json
 import csv
 import io
+from django.contrib.auth import logout
+from django.contrib import messages
+from django.shortcuts import redirect
 
+
+def logout_then_login_with_message(request):
+    logout(request)
+    messages.success(request, "You have been logged out successfully.")
+    return redirect("login")
 
 # -------------------------
 # Dashboard / Home
