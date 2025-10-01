@@ -52,7 +52,7 @@ ROOT_URLCONF = "app.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR.parent / "templates"],
+        "DIRS": [BASE_DIR.parent / "inventory/templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
