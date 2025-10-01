@@ -10,3 +10,5 @@ app/env
 env
 .vs
 *.pyc
+app/inventory/templatetags/__pycache__
+app\inventory\templatetags\__pycache__
