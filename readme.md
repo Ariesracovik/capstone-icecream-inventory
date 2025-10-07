@@ -69,6 +69,7 @@ Make sure you have the following installed:
     python manage.py flush
     python manage.py loaddata bigger_data.json
 
+    ## FOLLOW STEP 6 !!!
 
 ### 6. Create Superuser (Admin Login)
 

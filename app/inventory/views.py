@@ -169,57 +169,6 @@ def report_download_view(request):
 
 
 @login_required
-def export_reports_csv(request, report_id, reportSelection):
-    """Export a report section to CSV with metadata attached."""
-    report = get_object_or_404(Report, report_id=report_id)
-
-    try:
-        reportData = json.loads(report.content)
-    except json.JSONDecodeError:
-        raise Http404("Invalid report content format")
-
-    metaData = reportData.get("report_metadata", {})
-    if not metaData:
-        raise Http404("Missing report metadata")
-
-    metaHeader = {
-        "report_type": metaData.get("report_type"),
-        "generated_at": metaData.get("generated_at"),
-        "start_date": metaData.get("date_range", {}).get("start"),
-        "end_date": metaData.get("date_range", {}).get("end"),
-        "days": metaData.get("date_range", {}).get("days"),
-    }
-
-    sectionData = reportData.get(reportSelection)
-    if not sectionData:
-        raise Http404("Section not found")
-
-    output = io.StringIO()
-
-    if isinstance(sectionData, list) and sectionData:
-        rows_with_meta = [dict(row, **metaHeader) for row in sectionData]
-        fieldnames = list(rows_with_meta[0].keys())
-        writer = csv.DictWriter(output, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows_with_meta)
-
-    elif isinstance(sectionData, dict):
-        combined = dict(sectionData, **metaHeader)
-        writer = csv.DictWriter(output, fieldnames=combined.keys())
-        writer.writeheader()
-        writer.writerow(combined)
-
-    else:
-        raise Http404("Unsupported section format.")
-
-    response = HttpResponse(output.getvalue(), content_type="text/csv")
-    response["Content-Disposition"] = (
-        f'attachment; filename="{reportSelection}_report_{report_id}.csv"'
-    )
-    return response
-
-
-@login_required
 def report_list(request):
     """List all reports, newest first."""
     reports = Report.objects.all()
