@@ -19,6 +19,7 @@
       <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
       <a href="{% url 'orders' %}" class="{% if request.resolver_match.url_name == 'orders' %}active{% endif %}">Orders</a>
       <a href="{% url 'inventory' %}" class="{% if request.resolver_match.url_name == 'inventory' %}active{% endif %}">Inventory</a>
+      <a href="{% url 'report_list' %}" class="{% if request.resolver_match.url_name == 'report_list' %}active{% endif %}">Reports</a>
       &nbsp;&nbsp;|&nbsp;&nbsp; Hi, {{ request.user.username }} &nbsp; <a href="{% url 'logout' %}">Logout</a>
     </nav>
   </header>
