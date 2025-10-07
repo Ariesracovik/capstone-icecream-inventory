@@ -65,6 +65,10 @@ Make sure you have the following installed:
 ### Load in sample data
     python manage.py loaddata sample_data.json
 
+### Update to bigger_data.json
+    python manage.py flush
+    python manage.py loaddata bigger_data.json
+
 
 ### 6. Create Superuser (Admin Login)
 
