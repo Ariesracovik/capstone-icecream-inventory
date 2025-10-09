@@ -216,7 +216,7 @@ def report_detail_json(request, report_id):
 @permission_required("reports.add_report", raise_exception=True)
 def generate_report(request, report_type):
     """Generate a new report of the given type."""
-    user = User.objects.get(user_id=3)  # placeholder until auth is set up
+    user = User.objects.get(user_id=6)  # placeholder until auth is set up
 
     if report_type == ReportType.SALES:
         report_length_days = 365
@@ -245,8 +245,10 @@ def export_reports_csv(request, report_id, reportSelection):
 
     # Extract the section to export
     data = content.get(reportSelection)
-    if not data or not isinstance(data, list):
+    if not data or not (isinstance(data, list) or isinstance(data, dict)):
         return HttpResponse(f"No valid data found for section '{reportSelection}'", status=404)
+    # Ensure list type for uniform processing
+    data = data if isinstance(data, list) else [data]
 
     # Create the CSV response
     response = HttpResponse(content_type="text/csv")
@@ -256,9 +258,11 @@ def export_reports_csv(request, report_id, reportSelection):
 
     # Write headers from keys of the first item
     headers = data[0].keys() if data else []
-    writer.writerow(headers)
+    if headers:
+        writer.writerow(headers)
 
     # Write data rows
     for row in data:
         writer.writerow([row.get(h, "") for h in headers])
 
+    return response
