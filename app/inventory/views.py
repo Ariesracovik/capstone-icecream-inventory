@@ -172,6 +172,30 @@ def report_download_view(request):
 def report_list(request):
     """List all reports, newest first."""
     reports = Report.objects.all()
+
+    # Define per-type default sections for CSV export
+    default_sections = {
+        "sales": "top_products",
+        "inventory": "items",
+        "low_stock": "alerts",
+    }
+    # Annotate each report with its top-level sections for displaying CSV export options
+    for r in reports:
+        try:
+            data = json.loads(r.content) if r.content else {}
+        except json.JSONDecodeError:
+            data = {}
+        # Extract top-level keys as sections
+        r.sections = [k for k in data.keys() if k != "report_metadata"]  # exclude 'report_metadata'
+        # Pick a sensible default
+        r.default_section = default_sections.get(r.report_type)
+        # Fall back to the first available section
+        if not r.default_section and r.sections:
+            r.default_section = r.sections[0]
+        # If no sections, set to None
+        if not r.sections:
+            r.default_section = None
+        
     return render(request, "inventory/report_list.html", {"reports": reports})
 
 
@@ -235,8 +259,11 @@ def generate_report(request, report_type):
     return redirect("report_detail", report_id=report.report_id)
 
 @login_required
-def export_reports_csv(request, report_id, reportSelection):
+def export_reports_csv(request, report_id):
     """Export a section of the report as CSV."""
+    reportSelection = request.GET.get("section")
+    if not reportSelection:
+        return HttpResponse("No section specified", status=400)
     report = get_object_or_404(Report, pk=report_id)
     try:
         content = json.loads(report.content) if report.content else {}
@@ -247,7 +274,7 @@ def export_reports_csv(request, report_id, reportSelection):
     data = content.get(reportSelection)
     if not data or not (isinstance(data, list) or isinstance(data, dict)):
         return HttpResponse(f"No valid data found for section '{reportSelection}'", status=404)
-    # Ensure list type for uniform processing
+    # Ensure list type (list of dicts) for uniform processing
     data = data if isinstance(data, list) else [data]
 
     # Create the CSV response

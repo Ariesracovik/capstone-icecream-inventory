@@ -1,4 +1,6 @@
 {% extends "inventory/base.html" %}
+{% load utils_filters %}
+
 {% block content %}
 <h1>Reports</h1>
 
@@ -27,7 +29,22 @@
         <td>{{ report.user.username }}</td>
         <td>
           <a href="{% url 'report_detail' report.report_id %}" class="btn btn-sm btn-info">View</a>
-          <a href="{% url 'export_reports_csv' report.report_id 'sales_summary' %}" class="btn btn-sm btn-success">Download CSV</a>
+          {% if report.sections %}
+            <form action="{% url 'export_reports_csv' report.report_id %}" method="get" class="export-form">
+              <label for="section-{{ report.report_id }}">Export section:</label>
+              <select name="section" id="section-{{ report.report_id }}" required>
+                <option value="">-- Select section --</option>
+                {% for section in report.sections %}
+                  <option value="{{ section }}" {% if section == report.default_section %}selected{% endif %}>
+                    {{ section|title_case }}
+                  </option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary">Download CSV</button>
+            </form>
+          {% else %}
+            <p class="text-muted">No exportable sections.</p>
+          {% endif %}
         </td>
       </tr>
     {% empty %}
