@@ -8,7 +8,13 @@ urlpatterns = [
 
     # Orders
     path("orders/", views.orders, name="orders"),
-    path("orders/order", views.order, name="order"),
+    
+    # 💥 FIX: Added the 'order_detail' path to resolve NoReverseMatch
+    path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
+    
+    # Corrected the 'order' path to use a trailing slash (optional but recommended)
+    path("orders/new/", views.order, name="order"),
+    
     path("success/", views.success, name="success"),
 
     # Inventory

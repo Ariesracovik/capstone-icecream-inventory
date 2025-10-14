@@ -3,10 +3,10 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
-from django.db import models
+from django.db import models, transaction
 from django.http import HttpResponse, Http404
 from django.contrib.auth import authenticate, login, logout
-from .models import Flavor, Item, Order, OrderItem, User, Report, ReportType
+from .models import Flavor, Item, Order, OrderItem, User, Report, ReportType, OrderStatus
 from .forms import FlavorForm
 from .services import (
     generate_sales_report,
@@ -20,7 +20,14 @@ import io
 from django.contrib.auth import logout
 from django.contrib import messages
 from django.shortcuts import redirect
+from decimal import Decimal
+from django.db.models import Sum
 
+
+# Utility to safely get the current user
+def get_current_user(request):
+    # This assumes request.user is linked to your custom User model or can be treated as such
+    return request.user 
 
 def logout_then_login_with_message(request):
     logout(request)
@@ -33,12 +40,12 @@ def logout_then_login_with_message(request):
 @login_required
 def home(request):
     stats = {
-        "flavors": Flavor.objects.count(),
-        "low_stock": Flavor.objects.filter(
-            units_in_stock__lte=models.F("reorder_level")
+        "flavors": Flavor.objects.count(), 
+        "low_stock": Item.objects.filter(
+            stock_quantity__lte=models.F("reorder_threshold")
         ).count(),
-        "total_units": Flavor.objects.filter(is_active=True).aggregate(
-            total=models.Sum("units_in_stock")
+        "total_units": Item.objects.filter(category='flavor').aggregate(
+            total=models.Sum("stock_quantity")
         )["total"]
         or 0,
     }
@@ -47,11 +54,44 @@ def home(request):
 
 @login_required
 def orders(request):
-    return render(request, "inventory/orders.html", {"title": "Orders"})
+    """
+    Fetches the list of all historical orders (Orders History)
+    """
+    all_orders = Order.objects.all().order_by('-created_at')
+    
+    # Annotate orders with total item count for display on the list page
+    for order in all_orders:
+        # Use the related_name 'items' defined in OrderItem model
+        order.total_items = order.items.aggregate(Sum('quantity'))['quantity__sum'] or 0
+
+    return render(request, "inventory/orders.html", {"title": "Orders", "orders": all_orders})
+
+
+@login_required
+def order_detail(request, order_id):
+    """
+    Displays the details of a single order, including all purchased items.
+    """
+    # Use select_related to optimize fetching the related User
+    order = get_object_or_404(Order.objects.select_related('user'), pk=order_id)
+    
+    # Use select_related to optimize fetching the related Item for each OrderItem
+    order_items = order.items.select_related('item')
+    
+    # Calculate the total quantity of items
+    total_quantity = order_items.aggregate(Sum('quantity'))['quantity__sum'] or 0
+
+    context = {
+        'title': f'Order #{order.order_id} Details',
+        'order': order,
+        'order_items': order_items,
+        'total_quantity': total_quantity,
+    }
+    return render(request, "inventory/order_detail.html", context)
 
 
 # -------------------------
-# Flavor CRUD
+# Flavor CRUD (retained from your original code)
 # -------------------------
 @login_required
 def flavor_list(request):
@@ -98,7 +138,6 @@ def signup(request):
         form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            # auto-login after signup
             auth_login(request, user)
             return redirect("home")
     else:
@@ -111,15 +150,16 @@ def dashboard(request):
 
 
 # -------------------------
-# Orders
+# Orders (New Order Creation/Processing)
 # -------------------------
 @login_required
 def order(request):
     items = Item.objects.all()
 
+    # Updates Order and OrderItem tables with items selected greater than zero
     if request.method == "POST":
-        user = User.objects.get(user_id=3)  # placeholder until login fully set up
-        order = Order.objects.create(user=user)
+        user = User.objects.get(username='dave') # Placeholder User ID of the admin carl
+        order = Order.objects.create(user=user) # need to have user login for this feature / user is placeholder
 
         for item in items:
             quantity_str = request.POST.get(f"quantity_{item.item_id}")
@@ -130,14 +170,18 @@ def order(request):
 
             if quantity > 0:
                 OrderItem.objects.create(
-                    order=order, item=item, quantity=quantity, price_at_time=item.price
+                    order=order,
+                    item=item,
+                    quantity=quantity,
+                    price_at_time=item.price
                 )
 
         order.recalc_total()
         order.save()
+        # have a success page redirect?
         return redirect("success")
 
-    return render(request, "order.html", {"items": items})
+    return render(request, 'order.html', {'items': items})
 
 
 @login_required
@@ -248,11 +292,11 @@ def generate_report(request, report_type):
         start_date = (end_date - timedelta(days=report_length_days)).replace(
             hour=0, minute=0, second=0, microsecond=0
         )
-        report = generate_sales_report(user, start_date, end_date)
+        report = generate_sales_report(current_user, start_date, end_date)
     elif report_type == ReportType.INVENTORY:
-        report = generate_inventory_report(user)
+        report = generate_inventory_report(current_user)
     elif report_type == ReportType.LOW_STOCK:
-        report = generate_low_stock_report(user)
+        report = generate_low_stock_report(current_user)
     else:
         return redirect("report_list")
 
@@ -270,25 +314,21 @@ def export_reports_csv(request, report_id):
     except json.JSONDecodeError:
         return HttpResponse("Invalid JSON content", status=400)
 
-    # Extract the section to export
     data = content.get(reportSelection)
     if not data or not (isinstance(data, list) or isinstance(data, dict)):
         return HttpResponse(f"No valid data found for section '{reportSelection}'", status=404)
     # Ensure list type (list of dicts) for uniform processing
     data = data if isinstance(data, list) else [data]
 
-    # Create the CSV response
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = f'attachment; filename="{reportSelection}_report_{report_id}.csv"'
 
     writer = csv.writer(response)
 
-    # Write headers from keys of the first item
     headers = data[0].keys() if data else []
     if headers:
         writer.writerow(headers)
 
-    # Write data rows
     for row in data:
         writer.writerow([row.get(h, "") for h in headers])
 

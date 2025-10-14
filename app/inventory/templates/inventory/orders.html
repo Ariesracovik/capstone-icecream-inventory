@@ -1,5 +1,53 @@
 {% extends "inventory/base.html" %}
+
 {% block content %}
-<h1>Orders</h1>
-<p>This is a placeholder</p>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px;">
+        <h1>Orders History</h1>
+        <a href="{% url 'order' %}" style="padding: 10px 15px; background-color: #28a745; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
+            ➕ Create New Order
+        </a>
+    </div>
+    
+    <table style="width: 100%; border-collapse: collapse; text-align: left; border: 1px solid #ddd;">
+        <thead style="background-color: #f8f9fa;">
+            <tr>
+                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Order ID</th>
+                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Date & Time</th>
+                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Staff</th>
+                <th style="padding: 12px; border-bottom: 2px solid #dee2e6; text-align: center;">Total Items</th>
+                <th style="padding: 12px; border-bottom: 2px solid #dee2e6; text-align: right;">Total Price ($)</th>
+                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Status</th>
+                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 12px;">#{{ order.order_id }}</td>
+                <td style="padding: 12px;">{{ order.created_at|date:"M d, Y P" }}</td>
+                <td style="padding: 12px;">{{ order.user.username }}</td>
+                <td style="padding: 12px; text-align: center;">{{ order.total_items }}</td>
+                <td style="padding: 12px; text-align: right;">${{ order.total_price|floatformat:2 }}</td>
+                <td style="padding: 12px;">
+                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 0.9em; font-weight: 600; 
+                        {% if order.status == 'complete' %}background-color: #d4edda; color: #155724;
+                        {% elif order.status == 'pending' %}background-color: #fff3cd; color: #856404;
+                        {% else %}background-color: #e2e3e5; color: #6c757d;
+                        {% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+                <td style="padding: 12px;">
+                    <a href="{% url 'order_detail' order.order_id %}" style="color: #007bff; text-decoration: none;">View Details</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="padding: 20px; text-align: center; color: #6c757d;">
+                    No orders have been recorded yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 {% endblock %}
