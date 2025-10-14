@@ -154,73 +154,34 @@ def dashboard(request):
 # -------------------------
 @login_required
 def order(request):
-    """
-    Handles displaying the new order form (GET) and processing the order submission (POST).
-    """
-    items = Item.objects.all().order_by('category', 'name')
-    current_user = get_current_user(request)
+    items = Item.objects.all()
 
+    # Updates Order and OrderItem tables with items selected greater than zero
     if request.method == "POST":
-        
-        try:
-            with transaction.atomic():
-                
-                order = Order.objects.create(user=current_user, status=OrderStatus.PENDING)
-                
-                items_to_add = []
-                order_successful = False
-                
-                for item in items: 
-                    quantity_str = request.POST.get(f"quantity_{item.item_id}")
-                    
-                    try:
-                        quantity = int(quantity_str)
-                    except (TypeError, ValueError):
-                        quantity = 0
+        user = User.objects.get(username='dave') # Placeholder User ID of the admin carl
+        order = Order.objects.create(user=user) # need to have user login for this feature / user is placeholder
 
-                    if quantity > 0:
-                        order_successful = True
-                        
-                        # Stock check
-                        if item.stock_quantity < quantity:
-                            messages.error(request, f"Insufficient stock: {item.name} has only {item.stock_quantity} in stock.")
-                            raise ValueError("Stock check failed")
-                            
-                        # Prepare data for OrderItem creation
-                        items_to_add.append({
-                            'order': order,
-                            'item': item,
-                            'quantity': quantity,
-                            'price_at_time': item.price
-                        })
-                
-                if not order_successful:
-                    order.delete()
-                    messages.warning(request, "Order cancelled: No items were selected.")
-                    return redirect('order')
-                
-                # Create all OrderItems in bulk
-                OrderItem.objects.bulk_create([OrderItem(**data) for data in items_to_add])
-                
-                # Finalize order (calculate total and deduct stock)
-                order.recalc_total() 
-                order.confirm()      
-                
-                messages.success(request, f"Order #{order.order_id} completed successfully! Total: ${order.total_price:.2f}")
-                return redirect("success")
+        for item in items:
+            quantity_str = request.POST.get(f"quantity_{item.item_id}")
+            try:
+                quantity = int(quantity_str)
+            except (TypeError, ValueError):
+                quantity = 0
 
-        except ValueError as e:
-            if str(e) == "Stock check failed":
-                return render(request, "order.html", {"items": items}) 
-            
-            messages.error(request, "An unexpected error occurred during order processing.")
-            return render(request, "order.html", {"items": items})
-        except Exception:
-            messages.error(request, "An unexpected server error occurred.")
-            return render(request, "order.html", {"items": items})
+            if quantity > 0:
+                OrderItem.objects.create(
+                    order=order,
+                    item=item,
+                    quantity=quantity,
+                    price_at_time=item.price
+                )
 
+        order.recalc_total()
+        order.save()
+        # have a success page redirect?
+        return redirect("success")
 
-    return render(request, "order.html", {"items": items})
+    return render(request, 'order.html', {'items': items})
 
 
 @login_required
