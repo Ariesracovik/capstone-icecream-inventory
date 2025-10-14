@@ -3,21 +3,16 @@ from __future__ import annotations
 from decimal import Decimal
 from django.db import models
 from django.utils import timezone
-from django.db.models import Sum
+
 
 
 class TimeStampedModel(models.Model):
-    # Abstract base class for automatic date tracking
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         abstract = True
 
-
-# -------------------------
-# User and Authentication Models
-# -------------------------
 
 class UserRole(models.TextChoices):
     STAFF = "staff", "Staff"
@@ -39,9 +34,6 @@ class User(TimeStampedModel):
     def __str__(self) -> str:
         return f"{self.username} ({self.role})"
 
-# -------------------------
-# Inventory Models
-# -------------------------
 
 class ItemCategory(models.TextChoices):
     FLAVOR = "flavor", "Flavor"
@@ -49,8 +41,7 @@ class ItemCategory(models.TextChoices):
     CONE = "cone", "Cone"
     OTHER = "other", "Other"
 
-
-# Note: Retained the redundant 'Flavor' model as per your code
+# Brians Flavor Table -- Redundent class to ItemCategory?
 class Flavor(models.Model):
     name = models.CharField(max_length=100, unique=True)
     sku = models.CharField("SKU", max_length=32, unique=True)
@@ -60,10 +51,6 @@ class Flavor(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
-    
-    def __str__(self) -> str:
-        return self.name
-
 
 class Item(TimeStampedModel):
     item_id = models.BigAutoField(primary_key=True)
@@ -84,9 +71,7 @@ class Item(TimeStampedModel):
     def __str__(self) -> str:
         return f"{self.name} ({self.category})"
 
-# -------------------------
-# Order Models
-# -------------------------
+
 
 class OrderStatus(models.TextChoices):
     PENDING = "pending", "Pending"
@@ -113,18 +98,15 @@ class Order(TimeStampedModel):
         return f"Order #{self.order_id} ({self.status})"
 
     def recalc_total(self) -> Decimal:
-        """Calculates and updates the total price based on associated OrderItems."""
         total = self.items.aggregate(
-            _sum=Sum(models.F("quantity") * models.F("price_at_time"), output_field=models.DecimalField(max_digits=12, decimal_places=2))
+            _sum=models.Sum(models.F("quantity") * models.F("price_at_time"), output_field=models.DecimalField(max_digits=12, decimal_places=2))
         )["_sum"] or Decimal("0.00")
         self.total_price = total
-        self.save() # Save the updated total
         return total
-        
+    
     def confirm(self) -> None:
         """
-        Finalize the order, deduct stock (via service), and set status to COMPLETE.
-        NOTE: Requires update_inventory function in services.py
+        Finalize the order and deduct stock.
         """
         from .services import update_inventory
         update_inventory(self)
@@ -149,15 +131,8 @@ class OrderItem(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.quantity} × {self.item.name} for Order #{self.order_id}"
-    
-    @property
-    def subtotal(self):
-        return self.quantity * self.price_at_time
 
 
-# -------------------------
-# Payment and Reporting Models
-# -------------------------
 
 class PaymentStatus(models.TextChoices):
     INITIATED = "initiated", "Initiated"
@@ -190,6 +165,7 @@ class Payment(TimeStampedModel):
         return f"Payment #{self.payment_id} for Order #{self.order_id} ({self.status})"
 
 
+
 class ReportType(models.TextChoices):
     SALES = "sales", "Sales"
     INVENTORY = "inventory", "Inventory"
@@ -210,3 +186,5 @@ class Report(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.report_type} report #{self.report_id}"
+
+
