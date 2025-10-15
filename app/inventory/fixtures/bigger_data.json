@@ -6,7 +6,6 @@
     "created_at": "2025-01-12T10:00:00Z",
     "updated_at": "2025-01-12T10:00:00Z",
     "username": "dave",
-    "password_hash": "hashed_pw_4",
     "role": "staff",
     "comments": "Cash register and serving"
   }
@@ -18,7 +17,6 @@
     "created_at": "2025-01-12T11:00:00Z",
     "updated_at": "2025-01-12T11:00:00Z",
     "username": "emma",
-    "password_hash": "hashed_pw_5",
     "role": "manager",
     "comments": "Manages schedules and inventory"
   }
@@ -30,7 +28,6 @@
     "created_at": "2025-01-12T12:00:00Z",
     "updated_at": "2025-01-12T12:00:00Z",
     "username": "frank",
-    "password_hash": "hashed_pw_6",
     "role": "admin",
     "comments": "Full system access"
   }
