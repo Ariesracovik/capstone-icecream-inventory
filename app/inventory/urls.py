@@ -18,10 +18,14 @@ urlpatterns = [
     path("success/", views.success, name="success"),
 
     # Inventory
-    path("inventory/", views.flavor_list, name="inventory"),
-    path("inventory/new/", views.flavor_create, name="flavor_create"),
-    path("inventory/<int:pk>/edit/", views.flavor_edit, name="flavor_edit"),
-    path("inventory/<int:pk>/delete/", views.flavor_delete, name="flavor_delete"),
+    #path("inventory/", views.flavor_list, name="inventory"),
+    #path("inventory/new/", views.flavor_create, name="flavor_create"),
+    #path("inventory/<int:pk>/edit/", views.flavor_edit, name="flavor_edit"),
+    #path("inventory/<int:pk>/delete/", views.flavor_delete, name="flavor_delete"),
+    path("inventory/", views.item_list, name="inventory"),
+    path("inventory/new/", views.item_create, name="item_create"),
+    path("inventory/<int:pk>/edit/", views.item_edit, name="item_edit"),
+    path("inventory/<int:pk>/delete/", views.item_delete, name="item_delete"),
 
     # Reports
     path("reports/", views.report_list, name="report_list"),

@@ -1,0 +1,23 @@
+{% extends "inventory/base.html" %}
+{% block content %}
+<style>
+    .cnl {
+        display: inline-block;
+        padding: 1px 2px;
+        background-color: #ccc;
+        color: #000;
+        text-decoration: none;
+        border-radius: 6px;
+        margin-left: 10px
+    }
+</style>
+<h1>{{ mode }} Item</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+    <a href="{% url 'inventory' %}" class="cnl">Cancel</a>
+
+</form>
+{% endblock %}

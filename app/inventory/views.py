@@ -129,6 +129,42 @@ def flavor_delete(request, pk):
         return redirect("inventory")
     return render(request, "inventory/flavor_confirm_delete.html", {"flavor": obj})
 
+from .forms import ItemForm
+
+@login_required
+def item_list(request):
+    q = request.GET.get("q", "").strip()
+    qs = Item.objects.all()
+    if q:
+        qs = qs.filter(name__icontains=q)
+    return render(request, "inventory/item_list.html", {"items": qs, "q": q})
+
+@login_required
+def item_create(request):
+    form = ItemForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("inventory")
+    return render(request, "inventory/item_form.html", {"form": form, "mode": "Create"})
+
+@login_required
+def item_edit(request, pk):
+    obj = get_object_or_404(Item, pk=pk)
+    form = ItemForm(request.POST or None, instance=obj)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("inventory")
+    return render(request, "inventory/item_form.html", {"form": form, "mode": "Edit"})
+
+@login_required
+def item_delete(request, pk):
+    obj = get_object_or_404(Item, pk=pk)
+    if request.method == "POST":
+        obj.delete()
+        return redirect("inventory")
+    return render(request, "inventory/item_confirm_delete.html", {"item": obj})
+
+
 
 # -------------------------
 # Auth

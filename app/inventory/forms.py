@@ -15,3 +15,10 @@ class FlavorForm(forms.ModelForm):
         model = Flavor
         fields = ["name", "sku", "units_in_stock", "unit_cost", "reorder_level", "is_active"]
 
+
+from .models import Item
+
+class ItemForm(forms.ModelForm):
+    class Meta:
+        model = Item
+        fields = ["name", "category", "stock_quantity", "price", "reorder_threshold"]
