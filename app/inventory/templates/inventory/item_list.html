@@ -1,16 +1,37 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Ice Cream Items</title>
-</head>
-<body>
-    <h1>Ice Cream Items</h1>
-    <ul>
-        {% for item in items %}
-            <li>{{ item.name }} - {{ item.quantity }}</li>
-        {% empty %}
-            <li>No items available.</li>
-        {% endfor %}
-    </ul>
-</body>
-</html>
+﻿{% extends "inventory/base.html" %}
+{% block content %}
+<h1>Inventory</h1>
+
+<form method="get" style="margin-bottom:10px">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search item name">
+    <button type="submit">Search</button>
+    <a href="{% url 'item_create' %}" style="margin-left:10px">Add Item</a>
+</form>
+
+{% if items %}
+   <table border="1" cellpadding="6" cellspacing="0">
+      <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Stock</th>
+        <th>Price</th>
+        <th>Reorder at</th>
+      </tr>
+      {% for item in items %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td>{{ item.get_category_display }}</td>
+          <td>{{ item.stock_quantity }}</td>
+          <td>${{ item.price }}</td>
+          <td>{{ item.reorder_threshold }}</td>
+          <td>
+            <a href="{% url 'item_edit' item.pk %}">Edit</a> |
+            <a href="{% url 'item_delete' item.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No flavors yet. <a href="{% url 'flavor_create' %}">Create one</a>.</p>
+  {% endif %}
+{% endblock %}

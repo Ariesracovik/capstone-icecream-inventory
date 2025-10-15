@@ -41,7 +41,7 @@ class ItemCategory(models.TextChoices):
     CONE = "cone", "Cone"
     OTHER = "other", "Other"
 
-# Brians Flavor Table -- Redundent class to ItemCategory?
+
 class Flavor(models.Model):
     name = models.CharField(max_length=100, unique=True)
     sku = models.CharField("SKU", max_length=32, unique=True)
