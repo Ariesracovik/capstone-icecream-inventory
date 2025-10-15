@@ -13,6 +13,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-your-secret-key"
 DEBUG = True
 ALLOWED_HOSTS = []
+AUTH_USER_MODEL = "inventory.User"  # I added this here because the User model isn't been utilized for auth, so this fixes it
+AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
 
 # ----------------------------------
 # Installed Apps
