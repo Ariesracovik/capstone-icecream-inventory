@@ -1,4 +1,4 @@
-from django.contrib.auth.forms import UserCreationForm
+
 from django.contrib.auth import login as auth_login
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render, redirect, get_object_or_404
@@ -7,12 +7,13 @@ from django.db import models, transaction
 from django.http import HttpResponse, Http404
 from django.contrib.auth import authenticate, login, logout
 from .models import Flavor, Item, Order, OrderItem, User, Report, ReportType, OrderStatus
-from .forms import FlavorForm
+from .forms import FlavorForm, SignupForm
 from .services import (
     generate_sales_report,
     generate_inventory_report,
     generate_low_stock_report,
 )
+from .permissions import manager_or_higher_required
 from datetime import datetime, timedelta
 import json
 import csv
@@ -94,6 +95,7 @@ def order_detail(request, order_id):
 # Flavor CRUD (retained from your original code)
 # -------------------------
 @login_required
+@manager_or_higher_required
 def flavor_list(request):
     q = request.GET.get("q", "").strip()
     qs = Flavor.objects.all()
@@ -103,6 +105,7 @@ def flavor_list(request):
 
 
 @login_required
+@manager_or_higher_required
 def flavor_create(request):
     form = FlavorForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -112,6 +115,7 @@ def flavor_create(request):
 
 
 @login_required
+@manager_or_higher_required
 def flavor_edit(request, pk):
     obj = get_object_or_404(Flavor, pk=pk)
     form = FlavorForm(request.POST or None, instance=obj)
@@ -122,6 +126,7 @@ def flavor_edit(request, pk):
 
 
 @login_required
+@manager_or_higher_required
 def flavor_delete(request, pk):
     obj = get_object_or_404(Flavor, pk=pk)
     if request.method == "POST":
@@ -171,16 +176,14 @@ def item_delete(request, pk):
 # -------------------------
 def signup(request):
     if request.method == "POST":
-        form = UserCreationForm(request.POST)
+        form = SignupForm(request.POST)
         if form.is_valid():
-            user = form.save()
+            user = form.save()  # saves with a hashed password
             auth_login(request, user)
             return redirect("home")
     else:
-        form = UserCreationForm()
+        form = SignupForm()
     return render(request, "registration/signup.html", {"form": form})
-
-
 def dashboard(request):
     pass
 
@@ -229,6 +232,7 @@ def success(request):
 # Reports
 # -------------------------
 @login_required
+@manager_or_higher_required
 def report_download_view(request):
     """Choose and download reports."""
     user_reports = Report.objects.order_by("-generated_at")
@@ -249,6 +253,7 @@ def report_download_view(request):
 
 
 @login_required
+@manager_or_higher_required
 def report_list(request):
     """List all reports, newest first."""
     reports = Report.objects.all()
@@ -280,6 +285,7 @@ def report_list(request):
 
 
 @login_required
+@manager_or_higher_required
 def report_detail(request, report_id):
     """Display a single report with parsed JSON content."""
     report = get_object_or_404(Report, pk=report_id)
@@ -304,6 +310,7 @@ def report_detail(request, report_id):
 
 
 @login_required
+@manager_or_higher_required
 def report_detail_json(request, report_id):
     """Show a single report with raw JSON content (for debugging)."""
     report = get_object_or_404(Report, pk=report_id)
@@ -317,10 +324,11 @@ def report_detail_json(request, report_id):
 
 
 @login_required
+@manager_or_higher_required
 @permission_required("reports.add_report", raise_exception=True)
 def generate_report(request, report_type):
     """Generate a new report of the given type."""
-    user = User.objects.get(user_id=6)  # placeholder until auth is set up
+    current_user = get_current_user(request)  # placeholder until auth is set up
 
     if report_type == ReportType.SALES:
         report_length_days = 365
@@ -338,7 +346,9 @@ def generate_report(request, report_type):
 
     return redirect("report_detail", report_id=report.report_id)
 
+
 @login_required
+@manager_or_higher_required
 def export_reports_csv(request, report_id):
     """Export a section of the report as CSV."""
     reportSelection = request.GET.get("section")
