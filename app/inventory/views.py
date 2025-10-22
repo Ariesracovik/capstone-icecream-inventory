@@ -6,8 +6,8 @@ from django.utils import timezone
 from django.db import models, transaction
 from django.http import HttpResponse, Http404
 from django.contrib.auth import authenticate, login, logout
-from .models import Flavor, Item, Order, OrderItem, User, Report, ReportType, OrderStatus
-from .forms import FlavorForm, SignupForm
+from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus
+from .forms import SignupForm
 from .services import (
     generate_sales_report,
     generate_inventory_report,
@@ -23,6 +23,7 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from decimal import Decimal
 from django.db.models import Sum
+from .forms import ItemForm
 
 
 # Utility to safely get the current user
@@ -41,7 +42,6 @@ def logout_then_login_with_message(request):
 @login_required
 def home(request):
     stats = {
-        "flavors": Flavor.objects.count(), 
         "low_stock": Item.objects.filter(
             stock_quantity__lte=models.F("reorder_threshold")
         ).count(),
@@ -90,53 +90,8 @@ def order_detail(request, order_id):
     }
     return render(request, "inventory/order_detail.html", context)
 
-
-# -------------------------
-# Flavor CRUD (retained from your original code)
-# -------------------------
 @login_required
 @manager_or_higher_required
-def flavor_list(request):
-    q = request.GET.get("q", "").strip()
-    qs = Flavor.objects.all()
-    if q:
-        qs = qs.filter(name__icontains=q) | qs.filter(sku__icontains=q)
-    return render(request, "inventory/flavor_list.html", {"flavors": qs, "q": q})
-
-
-@login_required
-@manager_or_higher_required
-def flavor_create(request):
-    form = FlavorForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("inventory")
-    return render(request, "inventory/flavor_form.html", {"form": form, "mode": "Create"})
-
-
-@login_required
-@manager_or_higher_required
-def flavor_edit(request, pk):
-    obj = get_object_or_404(Flavor, pk=pk)
-    form = FlavorForm(request.POST or None, instance=obj)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("inventory")
-    return render(request, "inventory/flavor_form.html", {"form": form, "mode": "Edit"})
-
-
-@login_required
-@manager_or_higher_required
-def flavor_delete(request, pk):
-    obj = get_object_or_404(Flavor, pk=pk)
-    if request.method == "POST":
-        obj.delete()
-        return redirect("inventory")
-    return render(request, "inventory/flavor_confirm_delete.html", {"flavor": obj})
-
-from .forms import ItemForm
-
-@login_required
 def item_list(request):
     q = request.GET.get("q", "").strip()
     qs = Item.objects.all()
@@ -145,6 +100,7 @@ def item_list(request):
     return render(request, "inventory/item_list.html", {"items": qs, "q": q})
 
 @login_required
+@manager_or_higher_required
 def item_create(request):
     form = ItemForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -153,6 +109,7 @@ def item_create(request):
     return render(request, "inventory/item_form.html", {"form": form, "mode": "Create"})
 
 @login_required
+@manager_or_higher_required
 def item_edit(request, pk):
     obj = get_object_or_404(Item, pk=pk)
     form = ItemForm(request.POST or None, instance=obj)
@@ -162,6 +119,7 @@ def item_edit(request, pk):
     return render(request, "inventory/item_form.html", {"form": form, "mode": "Edit"})
 
 @login_required
+@manager_or_higher_required
 def item_delete(request, pk):
     obj = get_object_or_404(Item, pk=pk)
     if request.method == "POST":
@@ -217,8 +175,8 @@ def order(request):
 
         order.recalc_total()
         order.save()
-        # have a success page redirect?
-        return redirect("success")
+        # returns to orders page
+        return redirect("orders")
 
     return render(request, 'order.html', {'items': items})
 
