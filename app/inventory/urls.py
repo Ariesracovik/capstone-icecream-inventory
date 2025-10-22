@@ -14,14 +14,8 @@ urlpatterns = [
     
     # Corrected the 'order' path to use a trailing slash (optional but recommended)
     path("orders/new/", views.order, name="order"),
-    
-    path("success/", views.success, name="success"),
 
     # Inventory
-    #path("inventory/", views.flavor_list, name="inventory"),
-    #path("inventory/new/", views.flavor_create, name="flavor_create"),
-    #path("inventory/<int:pk>/edit/", views.flavor_edit, name="flavor_edit"),
-    #path("inventory/<int:pk>/delete/", views.flavor_delete, name="flavor_delete"),
     path("inventory/", views.item_list, name="inventory"),
     path("inventory/new/", views.item_create, name="item_create"),
     path("inventory/<int:pk>/edit/", views.item_edit, name="item_edit"),
