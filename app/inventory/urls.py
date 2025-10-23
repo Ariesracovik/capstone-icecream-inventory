@@ -1,3 +1,5 @@
+# inventory/urls.py
+
 from django.urls import path
 from . import views
 
@@ -12,7 +14,7 @@ urlpatterns = [
     # 💥 FIX: Added the 'order_detail' path to resolve NoReverseMatch
     path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
     
-    # Corrected the 'order' path to use a trailing slash (optional but recommended)
+    # Corrected the 'order' path to use a trailing slash 
     path("orders/new/", views.order, name="order"),
 
     # Inventory
@@ -20,7 +22,10 @@ urlpatterns = [
     path("inventory/new/", views.item_create, name="item_create"),
     path("inventory/<int:pk>/edit/", views.item_edit, name="item_edit"),
     path("inventory/<int:pk>/delete/", views.item_delete, name="item_delete"),
-
+    
+    # ✅ FIX: Added 'flavor_create' path to resolve NoReverseMatch
+    path("flavor/create/", views.flavor_create, name="flavor_create"),
+    
     # Reports
     path("reports/", views.report_list, name="report_list"),
     path("reports/generate/<str:report_type>/", views.generate_report, name="generate_report"),
