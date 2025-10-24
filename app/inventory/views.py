@@ -155,8 +155,8 @@ def order(request):
 
     # Updates Order and OrderItem tables with items selected greater than zero
     if request.method == "POST":
-        user = User.objects.get(username='dave') # Placeholder User ID of the admin carl
-        order = Order.objects.create(user=user) # need to have user login for this feature / user is placeholder
+        current_user = get_current_user(request)
+        order = Order.objects.create(user=current_user)
 
         for item in items:
             quantity_str = request.POST.get(f"quantity_{item.item_id}")
@@ -286,7 +286,7 @@ def report_detail_json(request, report_id):
 @permission_required("reports.add_report", raise_exception=True)
 def generate_report(request, report_type):
     """Generate a new report of the given type."""
-    current_user = get_current_user(request)  # placeholder until auth is set up
+    current_user = get_current_user(request)
 
     if report_type == ReportType.SALES:
         report_length_days = 365
