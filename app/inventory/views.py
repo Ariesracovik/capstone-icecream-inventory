@@ -1,4 +1,3 @@
-
 from django.contrib.auth import login as auth_login
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render, redirect, get_object_or_404
@@ -23,7 +22,7 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from decimal import Decimal
 from django.db.models import Sum
-from .forms import ItemForm
+from .forms import ItemForm # Assuming you have a FlavorForm or will use ItemForm for flavors
 
 
 # Utility to safely get the current user
@@ -90,6 +89,9 @@ def order_detail(request, order_id):
     }
     return render(request, "inventory/order_detail.html", context)
 
+# -------------------------
+# Inventory Management
+# -------------------------
 @login_required
 @manager_or_higher_required
 def item_list(request):
@@ -107,6 +109,28 @@ def item_create(request):
         form.save()
         return redirect("inventory")
     return render(request, "inventory/item_form.html", {"form": form, "mode": "Create"})
+
+# ✅ FIX: Added flavor_create view function to match URL pattern
+@login_required
+@manager_or_higher_required
+def flavor_create(request):
+    """
+    Handles the creation of a new flavor to resolve the NoReverseMatch error.
+    (Assuming 'flavor' is a type of 'Item' and uses the same ItemForm or a similar form.)
+    """
+    # NOTE: You may need to create a specific FlavorForm if flavor creation is different.
+    # Using ItemForm as a placeholder, similar to item_create.
+    form = ItemForm(request.POST or None) 
+    
+    if request.method == "POST" and form.is_valid():
+        # You might want to ensure the 'category' is set to 'flavor' here if not handled by the form
+        flavor = form.save(commit=False)
+        # flavor.category = 'flavor' 
+        flavor.save()
+        return redirect("inventory") # Redirect to the main inventory list
+
+    # IMPORTANT: Ensure you have a template named 'inventory/flavor_form.html'
+    return render(request, "inventory/flavor_form.html", {"form": form, "mode": "Create Flavor"})
 
 @login_required
 @manager_or_higher_required
@@ -128,7 +152,6 @@ def item_delete(request, pk):
     return render(request, "inventory/item_confirm_delete.html", {"item": obj})
 
 
-
 # -------------------------
 # Auth
 # -------------------------
@@ -142,6 +165,7 @@ def signup(request):
     else:
         form = SignupForm()
     return render(request, "registration/signup.html", {"form": form})
+
 def dashboard(request):
     pass
 
@@ -155,7 +179,11 @@ def order(request):
 
     # Updates Order and OrderItem tables with items selected greater than zero
     if request.method == "POST":
-        user = User.objects.get(username='dave') # Placeholder User ID of the admin carl
+        
+        # ❌ FIX APPLIED: Changed hardcoded user lookup to use the logged-in user
+        # user = User.objects.get(username='dave') # Placeholder User ID of the admin carl
+        user = request.user 
+        
         order = Order.objects.create(user=user) # need to have user login for this feature / user is placeholder
 
         for item in items:
