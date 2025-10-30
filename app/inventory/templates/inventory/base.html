@@ -24,10 +24,11 @@
           <span class="navbar-toggler-icon"></span>
         </button>
         <div id="topnav" class="collapse navbar-collapse">
-          <ul class="navbar-nav me-auto">
-            <li class="nav-item"><a class="nav-link" href="{% url 'orders' %}">Orders</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'inventory' %}">Inventory</a></li>
-          </ul>
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'orders' %}">Orders</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'inventory' %}">Inventory</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'report_list' %}">Reports</a></li>
+            </ul>
           <div class="d-flex gap-2">
             <button id="themeToggle" class="btn btn-outline-secondary btn-sm" type="button">
               Toggle Theme
