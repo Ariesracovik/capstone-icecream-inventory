@@ -313,7 +313,25 @@ def generate_report(request, report_type):
     current_user = get_current_user(request)
 
     if report_type == ReportType.SALES:
-        report_length_days = 365
+        # Determine report length from POST data
+        if request.method == 'POST':
+            try:
+                time_qty = int(request.POST.get('time_qty', 0))
+                time_unit = request.POST.get('time_unit', 'days')
+            except ValueError:
+                return HttpResponse("Invalid input", status=400)
+        else:
+            # Default to last 7 days if no input provided
+            time_qty = 7
+            time_unit = 'days'
+        # Conversion to days
+        conversion_factors = {
+            'days': 1,
+            'weeks': 7,
+            'months': 30,   # approximate
+            'years': 365,   # approximate
+        }
+        report_length_days = time_qty * conversion_factors.get(time_unit, 1)
         end_date = timezone.now()
         start_date = (end_date - timedelta(days=report_length_days)).replace(
             hour=0, minute=0, second=0, microsecond=0
@@ -327,6 +345,13 @@ def generate_report(request, report_type):
         return redirect("report_list")
 
     return redirect("report_detail", report_id=report.report_id)
+
+
+@login_required
+@manager_or_higher_required
+def date_range_form(request):
+    """Display Sales Report date range input form."""
+    return render(request, 'inventory/date_range_form.html')
 
 
 @login_required
