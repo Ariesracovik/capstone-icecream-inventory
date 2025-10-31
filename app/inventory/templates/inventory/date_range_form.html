@@ -1,0 +1,15 @@
+{% extends 'inventory/base.html' %}
+{% block content %}
+<h1>Sales Report Generation</h1>
+<form method="POST" action="{% url 'generate_report' 'sales' %}">
+    {% csrf_token %}
+    <input type="number" name="time_qty" min="0" placeholder="Enter a time period" required>
+    <select name="time_unit">
+        <option value="days">Days</option>
+        <option value="weeks">Weeks</option>
+        <option value="months">Months</option>
+        <option value="years">Years</option>
+    </select>
+    <button type="submit">Generate</button>
+</form>
+{% endblock %}
