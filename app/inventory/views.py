@@ -199,11 +199,25 @@ def order(request):
 
         order.recalc_total()
         order.save()
-        # returns to orders page
-        return redirect("orders")
+        # ✅ CHANGE: Redirects to the new payment simulation page
+        return redirect("payment", order_id=order.order_id)
 
     return render(request, 'order.html', {'items': items})
 
+# -------------------------
+# New Payment View
+# -------------------------
+@login_required
+def payment(request, order_id):
+    """
+    Simulated payment page to view after submitting an order.
+    """
+    context = {
+        'title': 'Complete Payment',
+        'order_id': order_id,
+    }
+    # IMPORTANT: Ensure 'inventory/payment.html' template exists
+    return render(request, "inventory/payment.html", context) 
 
 @login_required
 def success(request):
