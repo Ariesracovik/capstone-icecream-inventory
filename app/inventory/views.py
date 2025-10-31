@@ -1,6 +1,7 @@
-from django.contrib.auth import login as auth_login
-from django.contrib.auth.decorators import login_required, permission_required
+import csv
+from datetime import date, datetime, timedelta
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required, permission_required
 from django.utils import timezone
 from django.db import models, transaction
 from django.http import HttpResponse, Http404
@@ -13,13 +14,10 @@ from .services import (
     generate_low_stock_report,
 )
 from .permissions import manager_or_higher_required
-from datetime import datetime, timedelta
 import json
-import csv
 import io
-from django.contrib.auth import logout
+from django.contrib.auth import logout as auth_logout
 from django.contrib import messages
-from django.shortcuts import redirect
 from decimal import Decimal
 from django.db.models import Sum
 from .forms import ItemForm # Assuming you have a FlavorForm or will use ItemForm for flavors
@@ -31,7 +29,7 @@ def get_current_user(request):
     return request.user 
 
 def logout_then_login_with_message(request):
-    logout(request)
+    auth_logout(request)
     messages.success(request, "You have been logged out successfully.")
     return redirect("login")
 
@@ -225,8 +223,60 @@ def success(request):
 
 
 # -------------------------
-# Reports
+# Reports (NEW FUNCTIONS ADDED HERE)
 # -------------------------
+
+@login_required
+@manager_or_higher_required
+def date_range_form(request):
+    """
+    [NEW VIEW] Displays a form to select the start and end dates for a sales report.
+    This view resolves the 'NoReverseMatch' error for 'date_range_form'.
+    """
+    return render(request, "inventory/date_range_form.html")
+
+
+@login_required
+@manager_or_higher_required
+@permission_required("reports.add_report", raise_exception=True)
+def generate_custom_sales_report(request):
+    """
+    [NEW VIEW] Generates a sales report based on a user-provided date range
+    by calling the existing service layer function.
+    """
+    if request.method == "POST":
+        current_user = get_current_user(request)
+        
+        start_date_str = request.POST.get('start_date')
+        end_date_str = request.POST.get('end_date')
+
+        try:
+            # Parse dates and ensure they are datetime objects for the service function
+            start_date = datetime.strptime(start_date_str, '%Y-%m-%d').replace(
+                hour=0, minute=0, second=0, microsecond=0
+            )
+            # End date set to the end of the day for inclusive filtering
+            end_date = datetime.strptime(end_date_str, '%Y-%m-%d').replace(
+                hour=23, minute=59, second=59, microsecond=999999
+            )
+        except (ValueError, TypeError):
+            messages.error(request, "Invalid date format provided. Please use YYYY-MM-DD.")
+            return redirect("date_range_form")
+
+        if start_date >= end_date:
+            messages.error(request, "Start date must be before the end date.")
+            return redirect("date_range_form")
+
+        # Call the existing service function
+        report = generate_sales_report(current_user, start_date, end_date)
+        
+        # Redirect to the detail page of the newly generated report
+        return redirect("report_detail", report_id=report.report_id)
+
+    # If accessed via GET, redirect to the form
+    return redirect("date_range_form")
+
+
 @login_required
 @manager_or_higher_required
 def report_download_view(request):
@@ -323,29 +373,11 @@ def report_detail_json(request, report_id):
 @manager_or_higher_required
 @permission_required("reports.add_report", raise_exception=True)
 def generate_report(request, report_type):
-    """Generate a new report of the given type."""
+    """Generate a new report of the given type (default sales report is 365 days)."""
     current_user = get_current_user(request)
 
     if report_type == ReportType.SALES:
-        # Determine report length from POST data
-        if request.method == 'POST':
-            try:
-                time_qty = int(request.POST.get('time_qty', 0))
-                time_unit = request.POST.get('time_unit', 'days')
-            except ValueError:
-                return HttpResponse("Invalid input", status=400)
-        else:
-            # Default to last 7 days if no input provided
-            time_qty = 7
-            time_unit = 'days'
-        # Conversion to days
-        conversion_factors = {
-            'days': 1,
-            'weeks': 7,
-            'months': 30,   # approximate
-            'years': 365,   # approximate
-        }
-        report_length_days = time_qty * conversion_factors.get(time_unit, 1)
+        report_length_days = 365
         end_date = timezone.now()
         start_date = (end_date - timedelta(days=report_length_days)).replace(
             hour=0, minute=0, second=0, microsecond=0
@@ -359,13 +391,6 @@ def generate_report(request, report_type):
         return redirect("report_list")
 
     return redirect("report_detail", report_id=report.report_id)
-
-
-@login_required
-@manager_or_higher_required
-def date_range_form(request):
-    """Display Sales Report date range input form."""
-    return render(request, 'inventory/date_range_form.html')
 
 
 @login_required
