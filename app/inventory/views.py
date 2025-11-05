@@ -16,7 +16,7 @@ from .services import (
 from .permissions import manager_or_higher_required
 import json
 import io
-from django.contrib.auth import logout as auth_logout
+from django.contrib.auth import logout as auth_logout, login as auth_login
 from django.contrib import messages
 from decimal import Decimal
 from django.db.models import Sum
@@ -373,11 +373,29 @@ def report_detail_json(request, report_id):
 @manager_or_higher_required
 @permission_required("reports.add_report", raise_exception=True)
 def generate_report(request, report_type):
-    """Generate a new report of the given type (default sales report is 365 days)."""
+    """Generate a new report of the given type (default sales report is 7 days)."""
     current_user = get_current_user(request)
 
     if report_type == ReportType.SALES:
-        report_length_days = 365
+         # Determine report length from POST data
+        if request.method == 'POST':
+            try:
+                time_qty = int(request.POST.get('time_qty', 0))
+                time_unit = request.POST.get('time_unit', 'days')
+            except ValueError:
+                return HttpResponse("Invalid input", status=400)
+        else:
+            # Default to last 7 days if no input provided
+            time_qty = 7
+            time_unit = 'days'
+        # Conversion to days
+        conversion_factors = {
+            'days': 1,
+            'weeks': 7,
+            'months': 30,   # approximate
+            'years': 365,   # approximate
+        }
+        report_length_days = time_qty * conversion_factors.get(time_unit, 1)
         end_date = timezone.now()
         start_date = (end_date - timedelta(days=report_length_days)).replace(
             hour=0, minute=0, second=0, microsecond=0
