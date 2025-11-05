@@ -1,53 +1,147 @@
 {% extends "inventory/base.html" %}
+{% load tz %}
 
 {% block content %}
-    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px;">
-        <h1>Orders History</h1>
-        <a href="{% url 'order' %}" style="padding: 10px 15px; background-color: #28a745; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
-            ➕ Create New Order
-        </a>
-    </div>
-    
-    <table style="width: 100%; border-collapse: collapse; text-align: left; border: 1px solid #ddd;">
-        <thead style="background-color: #f8f9fa;">
-            <tr>
-                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Order ID</th>
-                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Date & Time</th>
-                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Staff</th>
-                <th style="padding: 12px; border-bottom: 2px solid #dee2e6; text-align: center;">Total Items</th>
-                <th style="padding: 12px; border-bottom: 2px solid #dee2e6; text-align: right;">Total Price ($)</th>
-                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Status</th>
-                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for order in orders %}
-            <tr style="border-bottom: 1px solid #eee;">
-                <td style="padding: 12px;">#{{ order.order_id }}</td>
-                <td style="padding: 12px;">{{ order.created_at|date:"M d, Y P" }}</td>
-                <td style="padding: 12px;">{{ order.user.username }}</td>
-                <td style="padding: 12px; text-align: center;">{{ order.total_items }}</td>
-                <td style="padding: 12px; text-align: right;">${{ order.total_price|floatformat:2 }}</td>
-                <td style="padding: 12px;">
-                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 0.9em; font-weight: 600; 
-                        {% if order.status == 'complete' %}background-color: #d4edda; color: #155724;
-                        {% elif order.status == 'pending' %}background-color: #fff3cd; color: #856404;
-                        {% else %}background-color: #e2e3e5; color: #6c757d;
-                        {% endif %}">
-                        {{ order.get_status_display }}
-                    </span>
-                </td>
-                <td style="padding: 12px;">
-                    <a href="{% url 'order_detail' order.order_id %}" style="color: #007bff; text-decoration: none;">View Details</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="7" style="padding: 20px; text-align: center; color: #6c757d;">
-                    No orders have been recorded yet.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+
+<style>
+    /* Toolbar */
+  .toolbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:0 0 1rem}
+  .toolbar input,.toolbar select{padding:.45rem .6rem;border:1px solid #e5e7eb;border-radius:8px}
+  .toolbar button{padding:.5rem .8rem;border-radius:8px;border:1px solid #e5e7eb;background:#fff;cursor:pointer}
+  .toolbar .primary{background:#16a34a;color:#fff;border:none}
+
+  /* Table polish */
+  .table{width:100%;border-collapse:collapse}
+  .table th,.table td{padding:.75rem 1rem;border-bottom:1px solid #e9edf2}
+  .table thead th{position:sticky;top:0;background:#fff;z-index:1;border-bottom:2px solid #dfe6ee}
+  .table tbody tr:nth-child(even){background:#fafbfc}
+  .table tbody tr:hover{background:#f3f6ff}
+  .num{text-align:right}
+  .center{text-align:center}
+  .actions{white-space:nowrap}
+
+  /* Pills */
+  .pill{padding:.2rem .55rem;border-radius:999px;font-size:.8rem;font-weight:600;display:inline-block}
+  .pill-complete{background:#e6f7ec;color:#1a7f37}
+  .pill-pending{background:#fff7e6;color:#92400e}
+  .pill-canceled{background:#ffecec;color:#b42318}
+
+  /* Paging */
+  .pagination{display:flex;gap:.75rem;align-items:center;justify-content:flex-end;margin-top:1rem}
+  .pagination a,.pagination span{padding:.4rem .6rem;border-radius:8px;border:1px solid #e5e7eb;text-decoration:none;color:#111}
+  .pagination .muted{color:#9aa1a9;border-color:#f0f2f5}
+
+  /* Order button */
+.btn-new {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem .9rem;
+  border-radius: 10px;
+  background: #22c55e;          
+  border: 1px solid #16a34a;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(22,163,74,.18);
+  transition: background .15s ease, box-shadow .15s ease, transform .05s ease;
+}
+.btn-new:hover { background:#16a34a; box-shadow:0 4px 12px rgba(22,163,74,.22); }
+.btn-new:active { transform: translateY(1px); }
+.btn-new:focus-visible { outline: 3px solid rgba(34,197,94,.35); outline-offset: 2px; }
+
+.btn-new .icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px; height: 20px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.18);   
+}
+.btn-new svg {
+  width: 14px; height: 14px;
+  stroke: #fff; stroke-width: 2; fill: none;
+}
+</style>
+
+
+<!-- Title + Create button -->
+<div class="toolbar">
+  <h1 style="margin-right:auto">Orders History</h1>
+
+  <a href="{% url 'order' %}" class="btn-new">
+    <span class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </span>
+    Create New Order
+  </a>
+</div>
+
+
+<!-- Filters and Search -->
+<form method="get" class="toolbar">
+  <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search orders or staff">
+  <select name="status">
+    <option value="">All statuses</option>
+    <option value="complete" {% if request.GET.status == 'complete' %}selected{% endif %}>Complete</option>
+    <option value="pending"  {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+    <option value="canceled" {% if request.GET.status == 'canceled' %}selected{% endif %}>Canceled</option>
+  </select>
+  <input type="date" name="from" value="{{ request.GET.from }}">
+  <input type="date" name="to"   value="{{ request.GET.to }}">
+  <button type="submit">Filter</button>
+  {% if request.GET %}<a href="{% url 'orders' %}" style="margin-left:.25rem">Clear</a>{% endif %}
+</form>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Order ID</th>
+      <th>Date &amp; Time</th>
+      <th>Staff</th>
+      <th class="center">Total Items</th>
+      <th class="num">Total Price ($)</th>
+      <th>Status</th>
+      <th class="actions">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+      <tr>
+        <td><a href="{% url 'order_detail' order.order_id %}">#{{ order.order_id }}</a></td>
+        <td>{{ order.created_at|localtime|date:"M d, Y g:i a" }}</td>
+        <td>{{ order.user.username }}</td>
+        <td class="center">{{ order.total_items }}</td>
+        <td class="num">${{ order.total_price|floatformat:2 }}</td>
+        <td>
+          <span class="pill pill-{{ order.status|lower }}">{{ order.get_status_display }}</span>
+        </td>
+        <td class="actions">
+          <a href="{% url 'order_detail' order.order_id %}">View Details</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" style="text-align:center;color:#6b7280;padding:1rem">No orders found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Page Control -->
+{% if orders.has_other_pages %}
+  <div class="pagination">
+    {% if orders.has_previous %}
+      <a href="?{% if request.GET %}{{ request.GET.urlencode|cut:'page='|cut:'&&' }}&{% endif %}page={{ orders.previous_page_number }}">‹ Prev</a>
+    {% else %}
+      <span class="muted">‹ Prev</span>
+    {% endif %}
+
+    <span>Page {{ orders.number }} of {{ orders.paginator.num_pages }}</span>
+
+    {% if orders.has_next %}
+      <a href="?{% if request.GET %}{{ request.GET.urlencode|cut:'page='|cut:'&&' }}&{% endif %}page={{ orders.next_page_number }}">Next ›</a>
+    {% else %}
+      <span class="muted">Next ›</span>
+    {% endif %}
+  </div>
+{% endif %}
+
 {% endblock %}

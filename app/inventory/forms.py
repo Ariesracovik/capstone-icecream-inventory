@@ -2,21 +2,57 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import password_validators_help_text_html
+from .models import Item
+from django.contrib.auth.forms import AuthenticationForm
 
+# Report form for filtering inventory reports
 class ReportForm(forms.Form):
     start_date = forms.DateField(required=False, widget=forms.DateInput(attrs={'type': 'date'}))
     end_date = forms.DateField(required=False, widget=forms.DateInput(attrs={'type': 'date'}))
     min_quantity = forms.IntegerField(required=False, min_value=0)
     max_quantity = forms.IntegerField(required=False, min_value=0)
 
-class SignupForm(UserCreationForm):
-    class Meta:
-        model = get_user_model()
-        fields = ("username",)
-
-from .models import Item
-
+# Item form for creating/editing inventory items
 class ItemForm(forms.ModelForm):
     class Meta:
         model = Item
         fields = ["name", "category", "stock_quantity", "price", "reorder_threshold"]
+
+# Signup form with Bootstrap styling and UX improvements
+class SignupForm(UserCreationForm):
+    class Meta:
+        model = get_user_model()
+        fields = ("username",)  
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Django’s bullet list 
+        self.fields["password1"].help_text = password_validators_help_text_html()
+        self.fields["password2"].help_text = "Enter the same password again to confirm."
+
+        # Added Bootstrap class to all inputs
+        for name, field in self.fields.items():
+            existing = field.widget.attrs.get("class", "")
+            field.widget.attrs["class"] = (existing + " form-control").strip()
+
+        # UX extras
+        self.fields["username"].widget.attrs.setdefault("placeholder", "Choose a username")
+        self.fields["password1"].widget.attrs.setdefault("autocomplete", "new-password")
+        self.fields["password2"].widget.attrs.setdefault("autocomplete", "new-password")
+
+
+# Login form with Bootstrap styling
+class LoginForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.update({
+            "class": "form-control",
+            "placeholder": "your username",
+            "autofocus": "autofocus",
+        })
+        self.fields["password"].widget.attrs.update({
+            "class": "form-control",
+            "placeholder": "••••••••",
+            "autocomplete": "current-password",
+        })
