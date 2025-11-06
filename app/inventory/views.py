@@ -20,7 +20,11 @@ from django.contrib.auth import logout as auth_logout, login as auth_login
 from django.contrib import messages
 from decimal import Decimal
 from django.db.models import Sum
-from .forms import ItemForm # Assuming you have a FlavorForm or will use ItemForm for flavors
+from .forms import ItemForm 
+from django.core.paginator import Paginator
+from django.db.models import Q, Sum
+from django.utils.dateparse import parse_date
+
 
 
 # Utility to safely get the current user
@@ -49,20 +53,41 @@ def home(request):
     }
     return render(request, "inventory/home.html", {"title": "Home", "stats": stats})
 
-
+# ------------------------------------------------------------------------------------------------
+# Orders History with search, status/date filters, and pagination.
+# ------------------------------------------------------------------------------------------------
 @login_required
 def orders(request):
-    """
-    Fetches the list of all historical orders (Orders History)
-    """
-    all_orders = Order.objects.all().order_by('-created_at')
-    
-    # Annotate orders with total item count for display on the list page
-    for order in all_orders:
-        # Use the related_name 'items' defined in OrderItem model
-        order.total_items = order.items.aggregate(Sum('quantity'))['quantity__sum'] or 0
+    qs = (
+        Order.objects
+        .select_related('user')
+        .annotate(total_items=Sum('items__quantity'))
+        .order_by('-created_at')
+    )
 
-    return render(request, "inventory/orders.html", {"title": "Orders", "orders": all_orders})
+    # Filters
+    q = (request.GET.get('q') or '').strip()
+    if q:
+        qs = qs.filter(Q(order_id__icontains=q) | Q(user__username__icontains=q))
+
+    status = request.GET.get('status')
+    if status:
+        qs = qs.filter(status=status)
+
+    d_from = parse_date(request.GET.get('from') or '')
+    d_to   = parse_date(request.GET.get('to') or '')
+    if d_from:
+        qs = qs.filter(created_at__date__gte=d_from)
+    if d_to:
+        qs = qs.filter(created_at__date__lte=d_to)
+
+    # Pagination (25 per page)
+    page_obj = Paginator(qs, 25).get_page(request.GET.get('page'))
+
+    return render(request, "inventory/orders.html", {
+        "title": "Orders",
+        "orders": page_obj,   #has_next/prev 
+    })
 
 
 @login_required
@@ -108,7 +133,7 @@ def item_create(request):
         return redirect("inventory")
     return render(request, "inventory/item_form.html", {"form": form, "mode": "Create"})
 
-# ✅ FIX: Added flavor_create view function to match URL pattern
+# Added flavor_create view function to match URL pattern
 @login_required
 @manager_or_higher_required
 def flavor_create(request):
@@ -127,7 +152,7 @@ def flavor_create(request):
         flavor.save()
         return redirect("inventory") # Redirect to the main inventory list
 
-    # IMPORTANT: Ensure you have a template named 'inventory/flavor_form.html'
+    
     return render(request, "inventory/flavor_form.html", {"form": form, "mode": "Create Flavor"})
 
 @login_required
@@ -157,7 +182,7 @@ def signup(request):
     if request.method == "POST":
         form = SignupForm(request.POST)
         if form.is_valid():
-            user = form.save()  # saves with a hashed password
+            user = form.save()  
             auth_login(request, user)
             return redirect("home")
     else:
