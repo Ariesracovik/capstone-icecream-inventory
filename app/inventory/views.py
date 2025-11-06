@@ -29,7 +29,6 @@ from django.utils.dateparse import parse_date
 
 # Utility to safely get the current user
 def get_current_user(request):
-    # This assumes request.user is linked to your custom User model or can be treated as such
     return request.user 
 
 def logout_then_login_with_message(request):
@@ -248,7 +247,7 @@ def success(request):
 
 
 # -------------------------
-# Reports (NEW FUNCTIONS ADDED HERE)
+# Reports
 # -------------------------
 
 @login_required
@@ -343,7 +342,7 @@ def report_list(request):
             data = {}
         # Extract top-level keys as sections
         r.sections = [k for k in data.keys() if k != "report_metadata"]  # exclude 'report_metadata'
-        # Pick a sensible default
+        # Pick a default
         r.default_section = default_sections.get(r.report_type)
         # Fall back to the first available section
         if not r.default_section and r.sections:

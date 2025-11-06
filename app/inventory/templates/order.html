@@ -18,94 +18,130 @@
         </ul>
     {% endif %}
 
-    <form method="post">
-        {% csrf_token %}
+        <form method="post">
+            {% csrf_token %}
 
-        {% comment %} FLAVORS {% endcomment %}
-        <h2>Ice Cream Flavors</h2>
-        <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 30px;" border="1">
-            <thead>
-                <tr style="background-color: #f2f2f2;">
-                    <th style="padding: 8px;">Name</th>
-                    <th style="padding: 8px;">Stock (Units)</th>
-                    <th style="padding: 8px;">Price ($)</th>
-                    <th style="padding: 8px;">Quantity</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in items %}
-                {% if item.category == "flavor" %}
-                <tr>
-                    <td style="padding: 8px;">{{ item.name }}</td>
-                    <td style="padding: 8px;">{{ item.stock_quantity }}</td>
-                    <td style="padding: 8px;">${{ item.price }}</td>
-                    <td style="padding: 8px;">
-                        <input type="number" name="quantity_{{ item.item_id }}" min="0" max="{{ item.stock_quantity }}" value="0" style="width: 60px; text-align: center;">
-                    </td>
-                </tr>
-                {% endif %}
-                {% endfor %}
-            </tbody>
-        </table>
+            {% comment %} FLAVORS {% endcomment %}
+            <h2>Ice Cream Flavors</h2>
+            <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 30px;" border="1">
+                <thead>
+                    <tr style="background-color: #f2f2f2;">
+                        <th style="padding: 8px;">Name</th>
+                        <th style="padding: 8px;">Stock (Units)</th>
+                        <th style="padding: 8px;">Price ($)</th>
+                        <th style="padding: 8px;">Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    {% if item.category == "flavor" %}
+                    <tr>
+                        <td style="padding: 8px;">{{ item.name }}</td>
+                        <td style="padding: 8px;">{{ item.stock_quantity }}</td>
+                        <td style="padding: 8px;">${{ item.price }}</td>
+                        <td style="padding: 8px;">
+                            <input type="number" name="quantity_{{ item.item_id }}" min="0" max="{{ item.stock_quantity }}" value="0" style="width: 60px; text-align: center;">
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
 
-        {% comment %} TOPPINGS {% endcomment %}
-        <h2>Toppings</h2>
-        <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 30px;" border="1">
-            <thead>
-                <tr style="background-color: #f2f2f2;">
-                    <th style="padding: 8px;">Name</th>
-                    <th style="padding: 8px;">Stock (Units)</th>
-                    <th style="padding: 8px;">Price ($)</th>
-                    <th style="padding: 8px;">Quantity</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in items %}
-                {% if item.category == "topping" %}
-                <tr>
-                    <td style="padding: 8px;">{{ item.name }}</td>
-                    <td style="padding: 8px;">{{ item.stock_quantity }}</td>
-                    <td style="padding: 8px;">${{ item.price }}</td>
-                    <td style="padding: 8px;">
-                        <input type="number" name="quantity_{{ item.item_id }}" min="0" max="{{ item.stock_quantity }}" value="0" style="width: 60px; text-align: center;">
-                    </td>
-                </tr>
-                {% endif %}
-                {% endfor %}
-            </tbody>
-        </table>
+            {% comment %} TOPPINGS {% endcomment %}
+            <h2>Toppings</h2>
+            <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 30px;" border="1">
+                <thead>
+                    <tr style="background-color: #f2f2f2;">
+                        <th style="padding: 8px;">Name</th>
+                        <th style="padding: 8px;">Stock (Units)</th>
+                        <th style="padding: 8px;">Price ($)</th>
+                        <th style="padding: 8px;">Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    {% if item.category == "topping" %}
+                    <tr>
+                        <td style="padding: 8px;">{{ item.name }}</td>
+                        <td style="padding: 8px;">{{ item.stock_quantity }}</td>
+                        <td style="padding: 8px;">${{ item.price }}</td>
+                        <td style="padding: 8px;">
+                            <input type="number" name="quantity_{{ item.item_id }}" min="0" max="{{ item.stock_quantity }}" value="0" style="width: 60px; text-align: center;">
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
 
-        {% comment %} CONTAINERS (CONES/CUPS) {% endcomment %}
-        <h2>Containers (Cones & Cups)</h2>
-        <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 30px;" border="1">
-            <thead>
-                <tr style="background-color: #f2f2f2;">
-                    <th style="padding: 8px;">Name</th>
-                    <th style="padding: 8px;">Stock (Units)</th>
-                    <th style="padding: 8px;">Price ($)</th>
-                    <th style="padding: 8px;">Quantity</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in items %}
-                {% if item.category == 'cone' or item.category == 'other' %}
-                <tr>
-                    <td style="padding: 8px;">{{ item.name }}</td>
-                    <td style="padding: 8px;">{{ item.stock_quantity }}</td>
-                    <td style="padding: 8px;">${{ item.price }}</td>
-                    <td style="padding: 8px;">
-                        <input type="number" name="quantity_{{ item.item_id }}" min="0" max="{{ item.stock_quantity }}" value="0" style="width: 60px; text-align: center;">
-                    </td>
-                </tr>
-                {% endif %}
-                {% endfor %}
-            </tbody>
-        </table>
+            {% comment %} CONTAINERS (CONES/CUPS) {% endcomment %}
+            <h2>Containers (Cones & Cups)</h2>
+            <table style="width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 30px;" border="1">
+                <thead>
+                    <tr style="background-color: #f2f2f2;">
+                        <th style="padding: 8px;">Name</th>
+                        <th style="padding: 8px;">Stock (Units)</th>
+                        <th style="padding: 8px;">Price ($)</th>
+                        <th style="padding: 8px;">Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    {% if item.category == 'cone' or item.category == 'other' %}
+                    <tr>
+                        <td style="padding: 8px;">{{ item.name }}</td>
+                        <td style="padding: 8px;">{{ item.stock_quantity }}</td>
+                        <td style="padding: 8px;">${{ item.price }}</td>
+                        <td style="padding: 8px;">
+                            <input type="number" name="quantity_{{ item.item_id }}" min="0" max="{{ item.stock_quantity }}" value="0" style="width: 60px; text-align: center;">
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
 
-        <button type="submit" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1.1em;">
-            Submit Order
-        </button>
-        <a href="{% url 'orders' %}" style="margin-left: 20px; color: #6c757d; text-decoration: none;">Cancel</a>
-    </form>
+            <button type="submit" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1.1em;">
+                Submit Order
+            </button>
+            <a href="{% url 'orders' %}" style="margin-left: 20px; color: #6c757d; text-decoration: none;">Cancel</a>
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    const quantityInputs = document.querySelectorAll("input[type='number']");
+                    const submitButton = document.querySelector("button[type='submit']");
+
+                    // disables submit button
+                    submitButton.disabled = true;
+                    submitButton.style.opacity = "0.6";
+                    submitButton.style.cursor = "not-allowed";
+
+                    function checkQuantities() {
+                        let hasQuantity = false;
+                        quantityInputs.forEach(input => {
+                            if (parseInt(input.value) > 0) {
+                                hasQuantity = true;
+                            }
+                        });
+
+                        if (hasQuantity) {
+                            submitButton.disabled = false;
+                            submitButton.style.opacity = "1";
+                            submitButton.style.cursor = "pointer";
+                        }
+                        else {
+                            submitButton.disabled = true;
+                            submitButton.style.opacity = "0.6";
+                            submitButton.style.cursor = "not-allowed";
+                        }
+                    }
+
+                    // checks all quantity inputs
+                    quantityInputs.forEach(input => {
+                        input.addEventListener("input", checkQuantities);
+                    });
+                });
+            </script>
+        </form>
 
 {% endblock %}
