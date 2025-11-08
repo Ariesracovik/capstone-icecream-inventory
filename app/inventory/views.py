@@ -45,10 +45,8 @@ def home(request):
         "low_stock": Item.objects.filter(
             stock_quantity__lte=models.F("reorder_threshold")
         ).count(),
-        "total_units": Item.objects.filter(category='flavor').aggregate(
-            total=models.Sum("stock_quantity")
-        )["total"]
-        or 0,
+        "order_status": Order.objects.filter(status='pending').count(),
+        "total_units": Item.objects.count(),
     }
     return render(request, "inventory/home.html", {"title": "Home", "stats": stats})
 
@@ -118,9 +116,16 @@ def order_detail(request, order_id):
 @manager_or_higher_required
 def item_list(request):
     q = request.GET.get("q", "").strip()
+    low_stock = request.GET.get("low_stock")
+    
     qs = Item.objects.all()
     if q:
         qs = qs.filter(name__icontains=q)
+
+    # filter request for item_list.html with low stock items
+    if low_stock:
+        qs = qs.filter(stock_quantity__lte=models.F("reorder_threshold"))
+
     return render(request, "inventory/item_list.html", {"items": qs, "q": q})
 
 @login_required
@@ -221,7 +226,7 @@ def order(request):
 
         order.recalc_total()
         order.save()
-        # ✅ CHANGE: Redirects to the new payment simulation page
+        
         return redirect("payment", order_id=order.order_id)
 
     return render(request, 'order.html', {'items': items})
@@ -238,7 +243,7 @@ def payment(request, order_id):
         'title': 'Complete Payment',
         'order_id': order_id,
     }
-    # IMPORTANT: Ensure 'inventory/payment.html' template exists
+    
     return render(request, "inventory/payment.html", context) 
 
 @login_required
