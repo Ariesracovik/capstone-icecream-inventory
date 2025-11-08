@@ -10,14 +10,10 @@ urlpatterns = [
 
     # Orders
     path("orders/", views.orders, name="orders"),
-    
-    # 💥 FIX: Added the 'order_detail' path to resolve NoReverseMatch
     path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
-    
     # Corrected the 'order' path to use a trailing slash 
     path("orders/new/", views.order, name="order"),
-    
-    # ✅ NEW: Path for the simulated payment view
+    # Path for the simulated payment view
     path("orders/<int:order_id>/payment/", views.payment, name="payment"),
 
     # Inventory
@@ -25,9 +21,6 @@ urlpatterns = [
     path("inventory/new/", views.item_create, name="item_create"),
     path("inventory/<int:pk>/edit/", views.item_edit, name="item_edit"),
     path("inventory/<int:pk>/delete/", views.item_delete, name="item_delete"),
-    
-    # ✅ FIX: Added 'flavor_create' path to resolve NoReverseMatch
-    path("flavor/create/", views.flavor_create, name="flavor_create"),
     
     # Reports
     path("reports/", views.report_list, name="report_list"),
