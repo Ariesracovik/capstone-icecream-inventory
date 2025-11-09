@@ -141,6 +141,23 @@ def order_detail(request, order_id):
     }
     return render(request, "inventory/order_detail.html", context)
 
+
+@login_required
+def update_order_status(request, order_id):
+    order = get_object_or_404(Order, pk=order_id)
+
+    if request.method == "POST":
+        new_status = request.POST.get("status")
+        if new_status in [OrderStatus.COMPLETE, OrderStatus.CANCELED]:
+            order.status = new_status
+            order.save()
+            messages.success(request, f"Order status updated to {order.get_status_display()}.")
+        else:
+            messages.error(request, "Invalid status selected.")
+
+    return redirect("order_detail", order_id=order_id)
+
+
 # -------------------------
 # Inventory Management
 # -------------------------
