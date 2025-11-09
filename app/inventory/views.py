@@ -126,7 +126,7 @@ def item_list(request):
     if low_stock:
         qs = qs.filter(stock_quantity__lte=models.F("reorder_threshold"))
 
-    return render(request, "inventory/item_list.html", {"items": qs, "q": q})
+    return render(request, "inventory/item_list.html", {"items": qs, "q": q, "low_stock": low_stock})
 
 @login_required
 @manager_or_higher_required

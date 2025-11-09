@@ -5,6 +5,11 @@
 <form method="get" style="margin-bottom:10px">
     <input type="text" name="q" value="{{ q }}" placeholder="Search item name">
     <button type="submit">Search</button>
+    {% if low_stock == "1" %}
+        <button type="submit" name="low_stock" value="">Show All</button>
+    {% else %}
+        <button type="submit" name="low_stock" value="1">Show Low Stock</button>
+    {% endif %}
     <a href="{% url 'item_create' %}" style="margin-left:10px">Add Item</a>
 </form>
 
