@@ -85,7 +85,39 @@ def orders(request):
         "title": "Orders",
         "orders": page_obj,   #has_next/prev 
     })
+# -------------------------
+# Orders (New Order Creation/Processing)
+# -------------------------
+@login_required
+def order(request):
+    items = Item.objects.all()
 
+    # Updates Order and OrderItem tables with items selected greater than zero
+    if request.method == "POST":
+        current_user = get_current_user(request)
+        order = Order.objects.create(user=current_user)
+
+        for item in items:
+            quantity_str = request.POST.get(f"quantity_{item.item_id}")
+            try:
+                quantity = int(quantity_str)
+            except (TypeError, ValueError):
+                quantity = 0
+
+            if quantity > 0:
+                OrderItem.objects.create(
+                    order=order,
+                    item=item,
+                    quantity=quantity,
+                    price_at_time=item.price
+                )
+
+        order.recalc_total()
+        order.save()
+        
+        return redirect("payment", order_id=order.order_id)
+
+    return render(request, 'order.html', {'items': items})
 
 @login_required
 def order_detail(request, order_id):
@@ -192,44 +224,6 @@ def signup(request):
     else:
         form = SignupForm()
     return render(request, "registration/signup.html", {"form": form})
-
-def dashboard(request):
-    pass
-
-
-# -------------------------
-# Orders (New Order Creation/Processing)
-# -------------------------
-@login_required
-def order(request):
-    items = Item.objects.all()
-
-    # Updates Order and OrderItem tables with items selected greater than zero
-    if request.method == "POST":
-        current_user = get_current_user(request)
-        order = Order.objects.create(user=current_user)
-
-        for item in items:
-            quantity_str = request.POST.get(f"quantity_{item.item_id}")
-            try:
-                quantity = int(quantity_str)
-            except (TypeError, ValueError):
-                quantity = 0
-
-            if quantity > 0:
-                OrderItem.objects.create(
-                    order=order,
-                    item=item,
-                    quantity=quantity,
-                    price_at_time=item.price
-                )
-
-        order.recalc_total()
-        order.save()
-        
-        return redirect("payment", order_id=order.order_id)
-
-    return render(request, 'order.html', {'items': items})
 
 # -------------------------
 # New Payment View
