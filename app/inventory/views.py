@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.db import models, transaction
 from django.http import HttpResponse, Http404
 from django.contrib.auth import authenticate, login, logout
-from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus
+from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus, Payment
 from .forms import SignupForm
 from .services import (
     generate_sales_report,
@@ -237,8 +237,26 @@ def order(request):
 @login_required
 def payment(request, order_id):
     """
-    Simulated payment page to view after submitting an order.
+    Simulated payment processing page to finalize transaction after submitting an order.
     """
+    order = get_object_or_404(Order, order_id=order_id)
+
+    # Create a Payment if not already initiated
+    payment, created = Payment.objects.get_or_create(
+        order=order,
+        defaults={'amount': order.recalc_total(), 'status': 'initiated'}
+    )
+
+    if request.method == 'POST':
+        # Simulate successful payment
+        payment.status = 'approved'
+        payment.save()
+
+        # Deduct stock from inventory and change order status to complete
+        order.confirm()
+
+        return redirect('orders')
+
     context = {
         'title': 'Complete Payment',
         'order_id': order_id,

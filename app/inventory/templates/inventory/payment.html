@@ -13,7 +13,7 @@
                 <div class="card-body p-4 text-center">
                     
                     <p class="lead">
-                        Your order has been successfully placed!
+                        Order created! Complete payment to finish.
                     </p>
                     <p>
                         Order ID: <strong>#{{ order_id }}</strong>
@@ -23,7 +23,7 @@
                         This is a simulated payment screen. Clicking the button below will confirm the payment and redirect you to your order history.
                     </div>
 
-                    <form method="post" action="{% url 'orders' %}">
+                    <form method="post">
                         {% csrf_token %}
                         <input type="hidden" name="order_id" value="{{ order_id }}">
                         
