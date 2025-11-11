@@ -20,7 +20,17 @@
                     {{ order.get_status_display }}
                 </span>
             </p>
-            <p><strong>Change Order Status:</strong></p>
+            <p><strong>Change Order Status:</strong>
+               <form method="post" action="{% url 'update_order_status' order.order_id %}" stylesize: 1em;">
+                   {% csrf_token %}
+                   <select name="status">
+                   <option value="complete" {% if order.status == 'complete' %}selected{% endif %}>Completed</option>
+                   <option value="canceled" {% if order.status == 'canceled' %}selected{% endif %}>Cancelled</option>
+                   </select>
+                   <button type="submit" style="padding: 6px 12px; margin-left: 8px; background-color: #007bff; color: white; border: none; border-radius: 4px;">
+                       Update
+                   </button>
+               </form></p>
         </div>
         <div>
             <h2>Financials</h2>

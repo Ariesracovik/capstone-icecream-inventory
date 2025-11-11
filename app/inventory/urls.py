@@ -15,6 +15,7 @@ urlpatterns = [
     path("orders/new/", views.order, name="order"),
     # Path for the simulated payment view
     path("orders/<int:order_id>/payment/", views.payment, name="payment"),
+    path("orders/<int:order_id>/update-status/", views.update_order_status, name="update_order_status"),
 
     # Inventory
     path("inventory/", views.item_list, name="inventory"),
