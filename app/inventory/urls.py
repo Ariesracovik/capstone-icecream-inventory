@@ -21,6 +21,10 @@ urlpatterns = [
     path("inventory/new/", views.item_create, name="item_create"),
     path("inventory/<int:pk>/edit/", views.item_edit, name="item_edit"),
     path("inventory/<int:pk>/delete/", views.item_delete, name="item_delete"),
+
+    #Update Order Status
+    path('orders/<int:order_id>/update-status/', views.update_order_status, name='update_order_status'),
+
     
     # Reports
     path("reports/", views.report_list, name="report_list"),
@@ -30,3 +34,4 @@ urlpatterns = [
     path("reports/<int:report_id>/export/", views.export_reports_csv, name="export_reports_csv"),
     path("reports/date-range/", views.date_range_form, name="date_range_form"),
 ]
+
