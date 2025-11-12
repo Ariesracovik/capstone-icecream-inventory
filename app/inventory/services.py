@@ -172,7 +172,7 @@ def generate_inventory_report(user: User) -> Report:
             "category": item.category,
             "stock_quantity": item.stock_quantity,
             "reorder_threshold": item.reorder_threshold,
-            "price": item.price,  # Decimal, use str() or float() if needed
+            "price": item.price,  # Decimal
             "stock_value": stock_value, # Decimal
             "below_threshold": below_threshold,
         })
