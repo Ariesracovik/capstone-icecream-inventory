@@ -501,3 +501,15 @@ def export_reports_csv(request, report_id):
         writer.writerow([row.get(h, "") for h in headers])
 
     return response
+def update_order_status(request, order_id):
+    order = get_object_or_404(Order, order_id=order_id)
+
+    if request.method == "POST":
+        new_status = request.POST.get("status")
+
+        if new_status in ["pending", "processing", "complete", "cancelled"]:
+            order.status = new_status
+            order.save()
+
+        return redirect("order_detail", order_id=order_id)
+
