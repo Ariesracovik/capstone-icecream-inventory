@@ -236,6 +236,7 @@ def item_delete(request, pk):
 # -------------------------
 # Auth
 # -------------------------
+# Labled as Admin in Nav bar
 def signup(request):
     if request.method == "POST":
         form = SignupForm(request.POST)
