@@ -24,7 +24,7 @@ from inventory.forms import LoginForm
 urlpatterns = [
     path("admin/", admin.site.urls),
 
-    path("login/",  auth_views.LoginView.as_view(template_name="registration/login.html"), name="login"),
+    path("login/",  inv_views.CustomLoginView.as_view(template_name="registration/login.html"), name="login"),
     path("logout/", inv_views.logout_then_login_with_message, name="logout"),
     path("signup/", inv_views.signup, name="signup"),
 

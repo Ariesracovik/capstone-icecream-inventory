@@ -29,6 +29,7 @@ from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.views import LoginView
 
 
 
@@ -40,6 +41,19 @@ def logout_then_login_with_message(request):
     auth_logout(request)
     messages.success(request, "You have been logged out successfully.")
     return redirect("login")
+
+# Modifies Django LoginView to check for new user flag
+class CustomLoginView(LoginView):
+    template_name = 'registration/login.html'
+
+    def get_success_url(self):
+        user = self.request.user
+
+        if getattr(user, 'new_user_password', False):
+            messages.info(self.request, "New Staff must change password before continuing.")
+            return reverse_lazy('change_password')
+
+        return reverse_lazy('home')
 
 # -------------------------
 # Dashboard / Home
@@ -237,12 +251,13 @@ def item_delete(request, pk):
 # Auth
 # -------------------------
 # Labled as Admin in Nav bar
+@login_required
+@manager_or_higher_required
 def signup(request):
     if request.method == "POST":
         form = SignupForm(request.POST)
         if form.is_valid():
             user = form.save()  
-            auth_login(request, user)
             return redirect("home")
     else:
         form = SignupForm()
@@ -251,6 +266,8 @@ def signup(request):
 
 @login_required
 def change_password(request):
+    # flag for login page redirect via JS
+    success_popup = False
     if request.method == 'POST':
         form = PasswordChangeForm(user=request.user, data=request.POST)
         if form.is_valid():
@@ -259,17 +276,19 @@ def change_password(request):
             # Keep user logged in
             update_session_auth_hash(request, form.user)
             # Change new user to false
-            request.User.new_user_password = False
-            request.User.save()
+            request.user.new_user_password = False
+            request.user.save()
             messages.success(request, "Your password has been changed!")
             # Reset form after success
-            form = PasswordChangeForm(user=request.user)  
+            form = PasswordChangeForm(user=request.user)
+            success_popup = True
+            
         else:
             messages.error(request, "Please correct the errors below.")
     else:
         form = PasswordChangeForm(user=request.user)
 
-    return render(request, 'registration/change_password.html', {'form': form})
+    return render(request, 'registration/change_password.html', {'form': form, 'success_popup': success_popup})
 
 
 # -------------------------
@@ -531,6 +550,8 @@ def export_reports_csv(request, report_id):
         writer.writerow([row.get(h, "") for h in headers])
 
     return response
+
+@login_required
 def update_order_status(request, order_id):
     order = get_object_or_404(Order, order_id=order_id)
 
