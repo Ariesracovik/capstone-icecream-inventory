@@ -24,6 +24,11 @@ from .forms import ItemForm
 from django.core.paginator import Paginator
 from django.db.models import Q, Sum
 from django.utils.dateparse import parse_date
+from django.contrib.auth.views import PasswordChangeView
+from django.urls import reverse_lazy
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 
 
 
@@ -241,6 +246,30 @@ def signup(request):
     else:
         form = SignupForm()
     return render(request, "registration/signup.html", {"form": form})
+
+
+@login_required
+def change_password(request):
+    if request.method == 'POST':
+        form = PasswordChangeForm(user=request.user, data=request.POST)
+        if form.is_valid():
+            # Save the new password
+            form.save()
+            # Keep user logged in
+            update_session_auth_hash(request, form.user)
+            # Change new user to false
+            request.User.new_user_password = False
+            request.User.save()
+            messages.success(request, "Your password has been changed!")
+            # Reset form after success
+            form = PasswordChangeForm(user=request.user)  
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = PasswordChangeForm(user=request.user)
+
+    return render(request, 'registration/change_password.html', {'form': form})
+
 
 # -------------------------
 # New Payment View
