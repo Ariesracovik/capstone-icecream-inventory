@@ -54,6 +54,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     comments = models.TextField(blank=True)
 
     password = models.CharField(max_length=128, blank=True, null=True)
+    new_user_password = models.BooleanField(default=True)
 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

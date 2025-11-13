@@ -7,6 +7,7 @@ urlpatterns = [
     # Home / Auth
     path("", views.home, name="home"),
     path("signup/", views.signup, name="signup"),
+    path('change_password/', views.change_password, name='change_password'),
 
     # Orders
     path("orders/", views.orders, name="orders"),
