@@ -7,8 +7,4 @@
       {{ form.as_p }}
       <button type="submit" class="btn btn-primary">Upload</button>
   </form>
-
-  {% for message in messages %}
-    <p class="alert alert-{{ message.tags }}">{{ message }}</p>
-  {% endfor %}
 {% endblock %}

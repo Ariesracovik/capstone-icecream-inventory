@@ -272,7 +272,6 @@ def upload_inventory(request):
             errors = []   # accumulate all row-level errors
 
             for row_num, row in enumerate(reader, start=2):  
-                # start=2 because row 1 is the header
 
                 # Clean data
                 try:
