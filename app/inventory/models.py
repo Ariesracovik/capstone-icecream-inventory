@@ -109,7 +109,7 @@ class OrderStatus(models.TextChoices):
 
 class Order(TimeStampedModel):
     order_id = models.BigAutoField(primary_key=True)
-    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="orders")
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, related_name="orders")
     total_price = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     status = models.CharField(max_length=20, choices=OrderStatus.choices, default=OrderStatus.PENDING)
     comments = models.TextField(blank=True)
@@ -145,7 +145,7 @@ class Order(TimeStampedModel):
 class OrderItem(TimeStampedModel):
     order_item_id = models.BigAutoField(primary_key=True)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
-    item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="order_items")
+    item = models.ForeignKey(Item, on_delete=models.SET_NULL, related_name="order_items")
     quantity = models.PositiveIntegerField()
     price_at_time = models.DecimalField(max_digits=10, decimal_places=2)
 
@@ -203,7 +203,7 @@ class ReportType(models.TextChoices):
 
 class Report(TimeStampedModel):
     report_id = models.BigAutoField(primary_key=True)
-    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="reports")
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, related_name="reports")
     report_type = models.CharField(max_length=30, choices=ReportType.choices)
     generated_at = models.DateTimeField(default=timezone.now)
     content = models.TextField(blank=True)
