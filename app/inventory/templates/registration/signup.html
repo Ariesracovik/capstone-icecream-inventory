@@ -2,66 +2,131 @@
 {% block content %}
 
 <div class="container py-4">
-  <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h1 class="h3 mb-3">Create New User</h1>
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="h3 mb-3">Create New User</h1>
 
-          <form method="post" novalidate>
-            {% csrf_token %}
+                    <form method="post" novalidate>
+                        {% csrf_token %}
 
-            {# non-field errors #}
-            {% if form.non_field_errors %}
-              <div class="alert alert-danger" role="alert">
-                {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
-              </div>
-            {% endif %}
+                        {# non-field errors #}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}
+                        </div>
+                        {% endif %}
 
-            <div class="mb-3">
-              <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
-              {{ form.username }}
-              {% if form.username.help_text %}
-                <div class="form-text">{{ form.username.help_text|safe }}</div>
-              {% endif %}
-              {% for e in form.username.errors %}
-                <div class="invalid-feedback d-block">{{ e }}</div>
-              {% endfor %}
-            </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+                            {{ form.username }}
+                            {% if form.username.help_text %}
+                            <div class="form-text">{{ form.username.help_text|safe }}</div>
+                            {% endif %}
+                            {% for e in form.username.errors %}
+                            <div class="invalid-feedback d-block">{{ e }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.role.id_for_label }}">Role</label>
+                            {{ form.role }}
+                            {% for error in form.role.errors %}
+                            <div class="invalid-feedback d-block">{{ e }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3 form-check">
+                            {{ form.new_user_password }}
+                            <label class="form-check-label" for="{{ form.new_user_password.id_for_label }}">Require password change on first login</label>
+                            {% for e in form.new_user_password.errors %}
+                            <div class="invalid-feedback d-block">{{ e }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
+                            {{ form.password1 }}
+                            {# Django renders the bullet list here (like your screenshot) #}
+                            {% if form.password1.help_text %}
+                            <div class="form-text">
+                                {{ form.password1.help_text|safe }}
+                            </div>
+                            {% endif %}
+                            {% for e in form.password1.errors %}
+                            <div class="invalid-feedback d-block">{{ e }}</div>
+                            {% endfor %}
+                        </div>
 
-            <div class="mb-3">
-              <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
-              {{ form.password1 }}
-              {# Django renders the bullet list here (like your screenshot) #}
-              {% if form.password1.help_text %}
-                <div class="form-text">
-                  {{ form.password1.help_text|safe }}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.password2.id_for_label }}">Password confirmation</label>
+                            {{ form.password2 }}
+                            {% if form.password2.help_text %}
+                            <div class="form-text">{{ form.password2.help_text|safe }}</div>
+                            {% endif %}
+                            {% for e in form.password2.errors %}
+                            <div class="invalid-feedback d-block">{{ e }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">Create User</button>
+                        </div>
+                    </form>
                 </div>
-              {% endif %}
-              {% for e in form.password1.errors %}
-                <div class="invalid-feedback d-block">{{ e }}</div>
-              {% endfor %}
             </div>
-
-            <div class="mb-3">
-              <label class="form-label" for="{{ form.password2.id_for_label }}">Password confirmation</label>
-              {{ form.password2 }}
-              {% if form.password2.help_text %}
-                <div class="form-text">{{ form.password2.help_text|safe }}</div>
-              {% endif %}
-              {% for e in form.password2.errors %}
-                <div class="invalid-feedback d-block">{{ e }}</div>
-              {% endfor %}
-            </div>
-
-            <div class="d-grid gap-2">
-              <button type="submit" class="btn btn-success">Create account</button>
-            </div>
-          </form>
         </div>
-      </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h3 mb-3">Users</h2>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Date Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.role }}</td>
+                                <td>{{ user.date_joined|date:"Y-m-d" }}</td>
+                                <td>
+                                <td class="text-center">
+                                    <!-- Delete Trigger -->
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal{{ user.user_id }}">
+                                        Delete
+                                    </button>
+
+                                    <!-- Delete Confirmation -->
+                                    <div class="modal fade" id="confirmDeleteModal{{ user.user_id }}" tabindex="-1" aria-labelledby="confirmDeleteLabel{{ user.user_id }}" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="confirmDeleteLabel{{ user.user_id }}">Confirm Deletion</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Are you sure you want to delete user: <strong>{{ user.username }}</strong>?
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <a href="{% url 'delete_user' user.user_id %}"</a>
+                                                </div>
+                                            </div>
+                                </td>
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
     </div>
-  </div>
 </div>
 
 {% endblock %}
