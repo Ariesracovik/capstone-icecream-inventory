@@ -23,6 +23,7 @@ urlpatterns = [
     path("inventory/new/", views.item_create, name="item_create"),
     path("inventory/<int:pk>/edit/", views.item_edit, name="item_edit"),
     path("inventory/<int:pk>/delete/", views.item_delete, name="item_delete"),
+    path("inventory/upload/", views.upload_inventory, name="upload_inventory"),
 
     #Update Order Status
     path('orders/<int:order_id>/update-status/', views.update_order_status, name='update_order_status'),

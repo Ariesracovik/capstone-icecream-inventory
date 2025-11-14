@@ -19,6 +19,25 @@ class ItemForm(forms.ModelForm):
         model = Item
         fields = ["name", "category", "stock_quantity", "price", "reorder_threshold"]
 
+
+# Upload form for bulk inventory uploads
+class InventoryUploadForm(forms.Form):
+    file = forms.FileField(
+        label="Upload CSV File",
+        widget=forms.FileInput(attrs={'accept': '.csv'})
+    )
+
+    def clean_file(self):
+        file = self.cleaned_data['file']
+        # Check CSV file extension and content type
+        if not file.name.lower().endswith('.csv'):
+            raise forms.ValidationError("Only CSV files are allowed.")
+        if file.content_type not in ['text/csv', 'application/vnd.ms-excel']:
+            raise forms.ValidationError("Invalid file type. Please upload a valid CSV file.")
+
+        return file
+
+
 # Signup form with Bootstrap styling and UX improvements
 class SignupForm(UserCreationForm):
     class Meta:
