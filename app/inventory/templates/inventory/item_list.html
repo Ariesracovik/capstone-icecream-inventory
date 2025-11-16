@@ -11,6 +11,7 @@
         <button type="submit" name="low_stock" value="1">Show Low Stock</button>
     {% endif %}
     <a href="{% url 'item_create' %}" style="margin-left:10px">Add Item</a>
+    <a href="{% url 'upload_inventory' %}" style="margin-left:10px">Upload</a>
 </form>
 
 {% if items %}
