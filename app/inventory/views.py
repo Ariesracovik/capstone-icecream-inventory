@@ -203,28 +203,6 @@ def item_create(request):
         return redirect("inventory")
     return render(request, "inventory/item_form.html", {"form": form, "mode": "Create"})
 
-# Added flavor_create view function to match URL pattern
-@login_required
-@manager_or_higher_required
-def flavor_create(request):
-    """
-    Handles the creation of a new flavor to resolve the NoReverseMatch error.
-    (Assuming 'flavor' is a type of 'Item' and uses the same ItemForm or a similar form.)
-    """
-    # NOTE: You may need to create a specific FlavorForm if flavor creation is different.
-    # Using ItemForm as a placeholder, similar to item_create.
-    form = ItemForm(request.POST or None)
-    
-    if request.method == "POST" and form.is_valid():
-        # You might want to ensure the 'category' is set to 'flavor' here if not handled by the form
-        flavor = form.save(commit=False)
-        # flavor.category = 'flavor'
-        flavor.save()
-        return redirect("inventory") # Redirect to the main inventory list
-
-    
-    return render(request, "inventory/flavor_form.html", {"form": form, "mode": "Create Flavor"})
-
 @login_required
 @manager_or_higher_required
 def item_edit(request, pk):
