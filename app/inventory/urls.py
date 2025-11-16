@@ -11,8 +11,7 @@ urlpatterns = [
 
     # Orders
     path("orders/", views.orders, name="orders"),
-    path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
-    # Corrected the 'order' path to use a trailing slash 
+    path("orders/<int:order_id>/", views.order_detail, name="order_detail"), 
     path("orders/new/", views.order, name="order"),
     # Path for the simulated payment view
     path("orders/<int:order_id>/payment/", views.payment, name="payment"),
@@ -24,10 +23,6 @@ urlpatterns = [
     path("inventory/<int:pk>/edit/", views.item_edit, name="item_edit"),
     path("inventory/<int:pk>/delete/", views.item_delete, name="item_delete"),
     path("inventory/upload/", views.upload_inventory, name="upload_inventory"),
-
-    #Update Order Status
-    path('orders/<int:order_id>/update-status/', views.update_order_status, name='update_order_status'),
-
     
     # Reports
     path("reports/", views.report_list, name="report_list"),
