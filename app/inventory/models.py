@@ -148,8 +148,8 @@ class OrderItem(TimeStampedModel):
     item = models.ForeignKey(Item, null=True, on_delete=models.SET_NULL, related_name="order_items")
     quantity = models.PositiveIntegerField()
     price_at_time = models.DecimalField(max_digits=10, decimal_places=2)
-    item_name = models.CharField(max_length=120)
-    item_category = models.CharField(max_length=120)
+    item_name = models.CharField(default="food", max_length=120 )
+    item_category = models.CharField(default= "flavor", max_length=120)
 
     class Meta:
         db_table = "order_items"

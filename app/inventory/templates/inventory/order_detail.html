@@ -54,8 +54,8 @@
         <tbody>
             {% for item in order_items %}
             <tr style="border-bottom: 1px solid #eee;">
-                <td style="padding: 12px;">{{ item.item.name }}</td>
-                <td style="padding: 12px;">{{ item.item.get_category_display }}</td>
+                <td style="padding: 12px;">{{ item.item_name }}</td>
+                <td style="padding: 12px;">{{ item.item_category }}</td>
                 <td style="padding: 12px; text-align: center;">${{ item.price_at_time|floatformat:2 }}</td>
                 <td style="padding: 12px; text-align: center;">{{ item.quantity }}</td>
                 <td style="padding: 12px; text-align: right;">${{ item.subtotal|floatformat:2 }}</td>
