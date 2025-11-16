@@ -148,6 +148,8 @@ class OrderItem(TimeStampedModel):
     item = models.ForeignKey(Item, null=True, on_delete=models.SET_NULL, related_name="order_items")
     quantity = models.PositiveIntegerField()
     price_at_time = models.DecimalField(max_digits=10, decimal_places=2)
+    item_name = models.CharField(default="food", max_length=120 )
+    item_category = models.CharField(default= "flavor", max_length=120)
 
     class Meta:
         db_table = "order_items"
@@ -157,8 +159,14 @@ class OrderItem(TimeStampedModel):
             models.Index(fields=["item"]),
         ]
 
+    def save(self, *args, **kwargs):
+        if self.item:
+            self.item_name = self.item.name
+            self.item_category = self.item.category
+        super().save(*args, **kwargs)
+
     def __str__(self) -> str:
-        return f"{self.quantity} × {self.item.name} for Order #{self.order_id}"
+        return f"{self.quantity} × {self.item_name} for Order #{self.order_id}"
 
 
 
