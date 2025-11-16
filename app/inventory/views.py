@@ -7,9 +7,6 @@ from django.utils import timezone
 from django.db import models, transaction
 from django.http import HttpResponse, Http404
 from django.contrib.auth import authenticate, login, logout, get_user_model
-from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus, Payment
-from .forms import SignupForm
-from django.contrib.auth import authenticate, login, logout
 from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus, Payment, ItemCategory
 from .forms import SignupForm, InventoryUploadForm
 from .services import (
