@@ -1,4 +1,5 @@
 import csv
+from io import TextIOWrapper
 from datetime import date, datetime, timedelta
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
@@ -6,8 +7,8 @@ from django.utils import timezone
 from django.db import models, transaction
 from django.http import HttpResponse, Http404, JsonResponse
 from django.contrib.auth import authenticate, login, logout, get_user_model
-from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus, Payment
-from .forms import SignupForm
+from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus, Payment, ItemCategory
+from .forms import SignupForm, InventoryUploadForm
 from .services import (
     generate_sales_report,
     generate_inventory_report,
@@ -245,6 +246,104 @@ def item_delete(request, pk):
         return redirect("inventory")
     return render(request, "inventory/item_confirm_delete.html", {"item": obj})
 
+@login_required
+@manager_or_higher_required
+def upload_inventory(request):
+    """
+    View to handle bulk inventory upload via CSV file.
+    Expects a CSV with columns: name, category, stock_quantity, price, reorder_threshold
+    """
+    if request.method == 'POST':
+        form = InventoryUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            csv_file = TextIOWrapper(request.FILES['file'].file, encoding='utf-8')
+            reader = csv.DictReader(csv_file)
+
+            # Validate headers
+            required_fields = {'name', 'category', 'stock_quantity', 'price', 'reorder_threshold'}
+            if not required_fields.issubset(reader.fieldnames):
+                messages.error(request, f"CSV must contain headers: {', '.join(required_fields)}")
+                return redirect('upload_inventory')
+            
+            valid_categories = {c.upper(): c for c in ItemCategory.values}
+
+            success_count = 0
+            errors = []   # accumulate all row-level errors
+
+            for row_num, row in enumerate(reader, start=2):  
+
+                # Clean data
+                try:
+                    name = row.get('name', '').strip()
+                    quantity = row.get('stock_quantity', '').strip()
+                    reorder = row.get('reorder_threshold', '').strip()
+                    price = row.get('price', '').strip()
+                    category_raw = row.get('category', '').strip()
+                except Exception as e:
+                    errors.append(f"Row {row_num}: error reading data - {str(e)}")
+                    continue
+
+                # Validate category (case-insensitive)
+                category_upper = category_raw.upper()
+                if category_upper not in valid_categories:
+                    errors.append(
+                        f"Row {row_num}: invalid category '{category_raw}'. "
+                        f"Allowed: {', '.join(valid_categories.values())}."
+                    )
+                    continue
+                category = valid_categories[category_upper]
+
+                # Validate required numeric fields
+                try:
+                    quantity = int(quantity)
+                    if quantity < 0:
+                        raise ValueError
+                except:
+                    errors.append(f"Row {row_num}: stock_quantity '{quantity}' is not a non-negative integer.")
+                    continue
+
+                try:
+                    reorder = int(reorder)
+                    if reorder < 0:
+                        raise ValueError
+                except:
+                    errors.append(f"Row {row_num}: reorder_threshold '{reorder}' is not a non-negative integer.")
+                    continue
+
+                try:
+                    price = Decimal(price)
+                    if price < 0:
+                        raise ValueError
+                except:
+                    errors.append(f"Row {row_num}: price '{price}' is invalid.")
+                    continue
+
+                # If all validation passes, import/update item
+                Item.objects.update_or_create(
+                    name=name,
+                    defaults={
+                        'category': category,
+                        'stock_quantity': quantity,
+                        'price': price,
+                        'reorder_threshold': reorder,
+                    }
+                )
+                success_count += 1
+
+            # Provide summary feedback
+            if success_count > 0:
+                messages.success(request, f"Successfully imported {success_count} items.")
+
+            if errors:
+                messages.error(request, f"{len(errors)} rows failed to import:")
+                for error in errors:
+                    messages.error(request, error)
+            
+            return redirect('upload_inventory')
+    else:
+        form = InventoryUploadForm()
+
+    return render(request, 'inventory/upload_inventory.html', {'form': form})
 
 # -------------------------
 # Auth
