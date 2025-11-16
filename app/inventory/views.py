@@ -6,6 +6,9 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.utils import timezone
 from django.db import models, transaction
 from django.http import HttpResponse, Http404
+from django.contrib.auth import authenticate, login, logout, get_user_model
+from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus, Payment
+from .forms import SignupForm
 from django.contrib.auth import authenticate, login, logout
 from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus, Payment, ItemCategory
 from .forms import SignupForm, InventoryUploadForm
@@ -360,7 +363,16 @@ def signup(request):
             return redirect("home")
     else:
         form = SignupForm()
-    return render(request, "registration/signup.html", {"form": form})
+
+    users = get_user_model().objects.all().order_by("user_id")
+    return render(request, "registration/signup.html", {"form": form, "users": users})
+
+@login_required
+@manager_or_higher_required
+def delete_user(request, user_id):
+    user = get_object_or_404(get_user_model(), pk=user_id)
+    user.delete()
+    return redirect("signup")
 
 
 @login_required

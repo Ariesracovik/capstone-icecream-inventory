@@ -40,9 +40,15 @@ class InventoryUploadForm(forms.Form):
 
 # Signup form with Bootstrap styling and UX improvements
 class SignupForm(UserCreationForm):
+    
+    new_user_password = forms.BooleanField(
+        required=False,
+        initial=True,
+        label="Require password change on first login"
+    )
     class Meta:
         model = get_user_model()
-        fields = ("username",)  
+        fields = ("username", "role", "new_user_password")  
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -53,7 +59,11 @@ class SignupForm(UserCreationForm):
         # Added Bootstrap class to all inputs
         for name, field in self.fields.items():
             existing = field.widget.attrs.get("class", "")
-            field.widget.attrs["class"] = (existing + " form-control").strip()
+            
+            if name == "new_user_password":
+                field.widget.attrs["class"] = "form-check-input"
+            else:
+                field.widget.attrs["class"] = (existing + " form-control").strip()
 
         # UX extras
         self.fields["username"].widget.attrs.setdefault("placeholder", "Choose a username")
