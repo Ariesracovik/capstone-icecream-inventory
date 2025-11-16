@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.utils import timezone
 from django.db import models, transaction
-from django.http import HttpResponse, Http404
+from django.http import HttpResponse, Http404, JsonResponse
 from django.contrib.auth import authenticate, login, logout, get_user_model
 from .models import Item, Order, OrderItem, User, Report, ReportType, OrderStatus, Payment, ItemCategory
 from .forms import SignupForm, InventoryUploadForm
@@ -21,7 +21,7 @@ from django.contrib.auth import logout as auth_logout, login as auth_login
 from django.contrib import messages
 from decimal import Decimal
 from django.db.models import Sum
-from .forms import ItemForm 
+from .forms import ItemForm
 from django.core.paginator import Paginator
 from django.db.models import Q, Sum
 from django.utils.dateparse import parse_date
@@ -33,10 +33,9 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.views import LoginView
 
 
-
 # Utility to safely get the current user
 def get_current_user(request):
-    return request.user 
+    return request.user
 
 def logout_then_login_with_message(request):
     auth_logout(request)
@@ -214,12 +213,12 @@ def flavor_create(request):
     """
     # NOTE: You may need to create a specific FlavorForm if flavor creation is different.
     # Using ItemForm as a placeholder, similar to item_create.
-    form = ItemForm(request.POST or None) 
+    form = ItemForm(request.POST or None)
     
     if request.method == "POST" and form.is_valid():
         # You might want to ensure the 'category' is set to 'flavor' here if not handled by the form
         flavor = form.save(commit=False)
-        # flavor.category = 'flavor' 
+        # flavor.category = 'flavor'
         flavor.save()
         return redirect("inventory") # Redirect to the main inventory list
 
@@ -428,7 +427,7 @@ def payment(request, order_id):
         'order_id': order_id,
     }
     
-    return render(request, "inventory/payment.html", context) 
+    return render(request, "inventory/payment.html", context)
 
 @login_required
 def success(request):
@@ -443,8 +442,7 @@ def success(request):
 @manager_or_higher_required
 def date_range_form(request):
     """
-    [NEW VIEW] Displays a form to select the start and end dates for a sales report.
-    This view resolves the 'NoReverseMatch' error for 'date_range_form'.
+    Displays a form to select the start and end dates for a sales report.
     """
     return render(request, "inventory/date_range_form.html")
 
@@ -454,7 +452,7 @@ def date_range_form(request):
 @permission_required("reports.add_report", raise_exception=True)
 def generate_custom_sales_report(request):
     """
-    [NEW VIEW] Generates a sales report based on a user-provided date range
+    Generates a sales report based on a user-provided date range
     by calling the existing service layer function.
     """
     if request.method == "POST":
@@ -571,15 +569,28 @@ def report_detail(request, report_id):
 @login_required
 @manager_or_higher_required
 def report_detail_json(request, report_id):
-    """Show a single report with raw JSON content (for debugging)."""
+    """
+    Fetches the Report object by ID and returns its content as a clean JSON response (for AJAX/API use).
+    """
     report = get_object_or_404(Report, pk=report_id)
     try:
-        content = json.loads(report.content) if report.content else {}
+        # Attempt to parse the content string into a Python object (dictionary/list)
+        content_data = json.loads(report.content) if report.content else {}
     except json.JSONDecodeError:
-        content = {"error": "Invalid JSON content"}
-    return render(
-        request, "inventory/report_detail_json.html", {"report": report, "content": content}
-    )
+        # If parsing fails, return an error message
+        content_data = {"error": "Content is not valid JSON.", "raw_content": report.content}
+    
+    # Construct the final response data dictionary
+    response_data = {
+        'report_id': report.pk,
+        'title': report.get_report_type_display(), 
+        'generated_at': report.generated_at.isoformat() if report.generated_at else None,
+        'generated_by': report.user.username if report.user else 'Unknown',
+        'content': content_data,
+    }
+
+    # Return the data as a JSON response
+    return JsonResponse(response_data, safe=False)
 
 
 @login_required
@@ -590,7 +601,7 @@ def generate_report(request, report_type):
     current_user = get_current_user(request)
 
     if report_type == ReportType.SALES:
-         # Determine report length from POST data
+        # Determine report length from POST data
         if request.method == 'POST':
             try:
                 time_qty = int(request.POST.get('time_qty', 0))
