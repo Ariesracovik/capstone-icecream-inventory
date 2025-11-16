@@ -164,18 +164,16 @@ def order_detail(request, order_id):
 
 @login_required
 def update_order_status(request, order_id):
-    order = get_object_or_404(Order, pk=order_id)
+    order = get_object_or_404(Order, order_id=order_id)
 
     if request.method == "POST":
         new_status = request.POST.get("status")
-        if new_status in [OrderStatus.COMPLETE, OrderStatus.CANCELED]:
+
+        if new_status in ["pending", "processing", "complete", "cancelled"]:
             order.status = new_status
             order.save()
-            messages.success(request, f"Order status updated to {order.get_status_display()}.")
-        else:
-            messages.error(request, "Invalid status selected.")
 
-    return redirect("order_detail", order_id=order_id)
+        return redirect("order_detail", order_id=order_id)
 
 
 # -------------------------
@@ -658,17 +656,3 @@ def export_reports_csv(request, report_id):
         writer.writerow([row.get(h, "") for h in headers])
 
     return response
-
-@login_required
-def update_order_status(request, order_id):
-    order = get_object_or_404(Order, order_id=order_id)
-
-    if request.method == "POST":
-        new_status = request.POST.get("status")
-
-        if new_status in ["pending", "processing", "complete", "cancelled"]:
-            order.status = new_status
-            order.save()
-
-        return redirect("order_detail", order_id=order_id)
-
