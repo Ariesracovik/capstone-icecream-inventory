@@ -13,6 +13,7 @@ from .services import (
     generate_sales_report,
     generate_inventory_report,
     generate_low_stock_report,
+    update_inventory,
 )
 from .permissions import manager_or_higher_required
 import json
@@ -168,7 +169,10 @@ def update_order_status(request, order_id):
     if request.method == "POST":
         new_status = request.POST.get("status")
 
-        if new_status in ["pending", "processing", "complete", "cancelled"]:
+        if new_status in ["pending", "complete", "cancelled"]:
+            if order.status == "pending" and new_status == "complete":
+                update_inventory(order)
+
             order.status = new_status
             order.save()
 
@@ -395,10 +399,7 @@ def payment(request, order_id):
         payment.status = 'approved'
         payment.save()
 
-        # Deduct stock from inventory and change order status to complete
-        order.confirm()
-
-        return redirect('orders')
+        return redirect('order_detail', order_id=order_id)
 
     context = {
         'title': 'Complete Payment',
