@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 import os
+from decouple import config 
 
 # ----------------------------------
 # Base Directory
@@ -10,8 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ----------------------------------
 # Security
 # ----------------------------------
-SECRET_KEY = "django-insecure-your-secret-key"
-DEBUG = True
+SECRET_KEY = config("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = []
 AUTH_USER_MODEL = "inventory.User"  # I added this here because the User model isn't been utilized for auth, so this fixes it
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
@@ -77,12 +77,8 @@ WSGI_APPLICATION = "app.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+
+
 
 # ----------------------------------
 # Password Validation
@@ -118,6 +114,7 @@ USE_TZ = True
 # ----------------------------------
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = os.path.join(BASE_DIR.parent, "staticfiles")
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
